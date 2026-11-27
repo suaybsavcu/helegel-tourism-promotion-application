@@ -1,71 +1,249 @@
-# 📍 Helegel - Diyarbakır Kültür ve Turizm Rehberi
+# 🏰 Helegel - Diyarbakır Rehberi & Şehir Portalı
 
-**Helegel**, Diyarbakır'ın tarihi, kültürel ve turistik değerlerini keşfetmeyi kolaylaştıran modern bir şehir rehberi ve tanıtım uygulamasıdır. Kullanıcıların şehrin tarihi mekanlarını, lezzet noktalarını ve gezi rotalarını interaktif haritalar ve kategorize edilmiş içeriklerle kolayca keşfetmesini sağlar.
+[![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![PWA Ready](https://img.shields.io/badge/PWA-Ready-orange?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+> **"Helegel!"** — Diyarbakır'ın kadim sokaklarında yankılanan *"Hadi gel, buraya buyur!"* samimiyetiyle hazırlanan, şehre ilk kez gelen turistler, kamu personelleri, üniversite öğrencileri ve kent sakinleri için tasarlanmış **hepsi bir arada açık kaynaklı şehir rehberi ve interaktif keşif platformu**.
+
+---
+
+## 📌 İçindekiler
+- [Öne Çıkan Özellikler](#-öne-çıkan-özellikler)
+- [Modüller & Kapsam](#-modüller--kapsam)
+  - [1. İnteraktif Harita](#1-i̇nteraktif-şehir-haritası-leaflet--openstreetmap)
+  - [2. Havalimanı & Otogar Ulaşım](#2-ulaşım-rehberi-havalimanı--otogar-hatları)
+  - [3. Sur İçi Yürüyüş Turları](#3-sur-i̇çi-tematik-yürüyüş-turları)
+  - [4. 40+ Kafe & Cadde 75 Rehberi](#4-40-seçkin-kafe--cadde-75-diclekent-sur)
+  - [5. 15+ Park & Rekreasyon Alanı](#5-15-park--yeşil-alan-rehberi)
+  - [6. Gastronomi & Fiyat Şeffaflığı](#6-gastronomi--kazıklanmama-rehberi)
+  - [7. Sağlık & Acil Durum](#7-sağlık-merkezleri--özel-hastaneler)
+  - [8. Kiralık Konut & Mahalle Rehberi](#8-kiralık-konut--mahalle-yaşam-rehberi)
+  - [9. Çok Dilli Yerel Sözlük](#9-yerel-sözlük-ve-pratik-diyaloglar)
+  - [10. Güneş & Gölge Saatleri](#10-hava-durumu--güneşgölge-analizi)
+- [Ekran Görüntüleri & Tasarım Felsefesi](#-tasarım-felsefesi)
+- [Teknoloji Yığını (Tech Stack)](#-teknoloji-yığını)
+- [Hızlı Başlangıç (Kurulum & Çalıştırma)](#-hızlı-başlangıç)
+- [Android Studio & Mobil APK Derleme Kılavuzu](#-mobil-cihaza-kurulum-android--ios)
+- [Proje Dosya Yapısı](#-proje-dosya-yapısı)
+- [Katkıda Bulunma (Contributing)](#-katkıda-bulunma)
+- [Lisans](#-lisans)
 
 ---
 
 ## 🌟 Öne Çıkan Özellikler
 
-- 🗺️ **İnteraktif Şehir Haritası:** Leaflet ve OpenStreetMap entegrasyonu ile tarihi yapıları ve gezilecek yerleri harita üzerinde görüntüleme.
-- 🏛️ **Kategorize Gezi Noktaları:** Tarihi mekanlar, gastronomik duraklar, müzeler ve kültürel rotalara hızlı erişim.
-- 🗣️ **Yerel Sözlük & Söz Dizimi:** Diyarbakır ağzına ait özgün kelimeler, deyimler ve pratik diyalog kartları.
-- 🚌 **Ulaşım Rehberi:** Şehir içi ulaşım hatları, otobüs güzergahları ve önemli lokasyonlara erişim bilgileri.
-- 📱 **Duyarlı (Responsive) Tasarım:** Mobil, tablet ve masaüstü cihazlarla tam uyumlu kullanıcı arayüzü.
+- 📍 **60+ Doğrulanmış POI (Önemli Nokta):** Tarihi mekanlar, kafeler, parklar, hastaneler ve lezzet durakları hassas GPS koordinatlarıyla haritada.
+- 🗺️ **Hafif ve Hızlı İnteraktif Harita:** Google API kotalarına ve gizlilik kısıtlamalarına takılmayan, Leaflet & OpenStreetMap destekli harita motoru.
+- 🧭 **Google Maps Doğrudan Rota Entegrasyonu:** Tek dokunuşla cihazın varsayılan haritasında navigasyonu başlatma.
+- 🛡️ **Turist Scam & Kazıklanma Koruması:** Gerçek porsiyon fiyatları, porsiyon gramajı ipuçları ve güvenilir tarihi işletmeler.
+- ☀️ **Diyarbakır Sıcağına Özel Güneş/Gölge Algoritması:** Hangi saatlerde Sur sokaklarında, hangi saatlerde klimalı AVM ve müzelerde gezilmesi gerektiğini söyleyen akıllı widget.
+- 📱 **Mobil & Çevrimdışı Öncelikli:** Hem PWA olarak tek tıkla ana ekrana eklenebilir, hem de Capacitor ile saf Android Studio projesine dönüştürülebilir.
 
 ---
 
-## 🛠️ Teknolojiler
+## 🧭 Modüller & Kapsam
 
-- **Frontend:** HTML5, CSS3, JavaScript (ES6+)
-- **Harita Servisi:** Leaflet.js, OpenStreetMap
-- **İkonlar & Tipografi:** Font Awesome / Google Fonts
+### 1. İnteraktif Şehir Haritası (Leaflet & OpenStreetMap)
+- Sur İçi, Kayapınar (Cadde 75, Diclekent, 50'lik Yol), Bağlar, Yenişehir (Ofis) ve Dağkapı bölgelerini kapsayan filtreleme sistemi.
+- İşaretçilere tıklandığında açılan detay kartı, çalışma saatleri, fiyat seviyesi, popüler lezzetleri ve tek tıkla navigasyon bağlantısı.
+
+### 2. Ulaşım Rehberi (Havalimanı & Otogar Hatları)
+- **Havalimanı Hatları:** `Z2` ve `Z3` belediye otobüslerinin güncel güzergâhları, durak sıralaması ve çalışma saatleri.
+- **Otogar Hatları:** `C11`, `AY`, `A1` ekspres hatları.
+- **Diyarkart & Dolmuş Rehberi:** Kart dolum noktaları, temassız kredi kartı kullanımı, minibüs renk kodları ve taksi ücret ipuçları.
+
+### 3. Sur İçi Tematik Yürüyüş Turları
+Kaybolmadan ve sıcaktan bunalmadan tarihi yarımadayı gezebilmek için 3 rota:
+1. **Ekspres Sur Turu (2.5 Saat):** Dağkapı Meydanı → Ulu Camii → Hasan Paşa Hanı → Cahit Sıtkı Tarancı Müzesi → Dört Ayaklı Minare.
+2. **Zanaatkarlar & Tarihi Hanlar Rotası (3.5 Saat):** Sülüklü Han → Bakırcılar Çarşısı → Aşefçiler Çarşısı → Deliller Hanı.
+3. **Kadim İnançlar & Kültür Yolu (4 Saat):** Meryem Ana Süryani Kadim Kilisesi → Surp Giragos Ermeni Kilisesi → İçkale & Hz. Süleyman Camii (27 Sahabe Türbesi) → Hevsel Bahçeleri & On Gözlü Köprü.
+
+### 4. 40+ Seçkin Kafe & Cadde 75, Diclekent, Sur
+- **Cadde 75 (Mahabad Bulvarı):** Diyarbakır'ın Bağdat Caddesi / Nişantaşı'sı sayılan geniş bulvarda 3. nesil kahveciler ve modern bistro kafeler.
+- **Diclekent & 50'lik Yol:** Üniversite öğrencileri, yazılımcılar ve uzaktan çalışanlar için ideal sessiz çalışma kafeleri (Wi-Fi, priz olanakları).
+- **Sur İçi Otantik Mekanlar:** Menengiç kahvesi, reyhan şerbeti ve dengbêj ezgileri eşliğinde avlulu tarihi konaklar.
+
+### 5. 15+ Park & Yeşil Alan Rehberi
+- UNESCO Dünya Mirası Listesi'ndeki **Hevsel Bahçeleri** ve **Dicle Vadisi Millet Bahçesi**.
+- Efsanevi balıklarıyla **Anzele Parkı**, **Tema Park**, **Kent Meydanı** ve **15 Temmuz Şehitler Parkı**.
+- Aileler için piknik, çocuk oyun alanı, yürüyüş ve bisiklet parkurları bilgileri.
+
+### 6. Gastronomi & Kazıklanmama Rehberi
+- Tescilli lezzetler: Diyarbakır Ciğer Kebabı (sabah kahvaltısında ciğer kültürü), Burma Kadayıf, Meftune, Kaburga Dolması, Çörek, Meyir Çorbası.
+- Şehir merkezindeki en köklü ustaların adresleri (Dağkapı, Ofis, Diclekent).
+- Fiyat şeffaflığı & kazıklanmama uyarıları: Şiş sayısı, ikram salatalar (ezme, sumaklı soğan, közlenmiş biber) için ekstra ücret talep edilemeyeceği hatırlatması.
+
+### 7. Sağlık Merkezleri & Özel Hastaneler
+- Kamu Hastaneleri: Dicle Üniversitesi Tıp Fakültesi, Gazi Yaşargil Eğitim ve Araştırma Hastanesi, Selahaddin Eyyubi Devlet Hastanesi.
+- Özel Hastaneler: Memorial Diyarbakır, Genesis Hospital, Dünya Hastanesi, Veni Vidi Göz vb.
+- Acil numaralar (112 Acil, 153 Alo Zabıta, 155 Polis İmdat).
+
+### 8. Kiralık Konut & Mahalle Yaşam Rehberi
+Diyarbakır'a tayini çıkan memurlar, doktorlar, akademisyenler ve yeni taşınanlar için:
+- **Diclekent & Gaziler:** Nezih, aileye uygun, yüksek güvenlikli siteler.
+- **75. Yol (Mahabad Bulvarı):** Modern rezidanslar, canlı cadde hayatı, yeni konutlar.
+- **Ofis (Yenişehir):** Merkezi lokasyon, tren garına yakınlık, hareketli çarşı.
+- 1+1, 2+1, 3+1 ortalama kira skalası ve Sahibinden otomatik arama bağlantıları.
+
+### 9. Yerel Sözlük ve Pratik Diyaloglar
+- Kürtçe (Kurmancî) - Türkçe - İngilizce sesletimli mini konuşma kılavuzu.
+- Selamlaşma (*Çawa yî?*, *Spas dikim*), esnaf pazarlığı (*Bi çendî ye?*, *Kêm bike*), yön sorma ve teşekkür ifadeleri.
+
+### 10. Hava Durumu & Güneş/Gölge Analizi
+- Diyarbakır'ın yaz aylarında 40°C+'yi bulan mikroklimalı yapısı için güncel sıcaklık ve saatlik gölge tavsiyeleri:
+  - *12:00 - 16:30:* Müzeler, klimalı hanlar ve AVM'ler.
+  - *17:00 sonrasında:* Ongözlü Köprü, Hevsel seyir terası, Sur surları ve Cadde 75 açık hava kafeleri.
 
 ---
 
-## 📁 Proje Yapısı
+## 🎨 Tasarım Felsefesi
+
+Uygulamanın görsel kimliği Diyarbakır'ın mimari dokusundan esinlenmiştir:
+- **Siyah Bazalt Taşı:** `stone-900` ve `stone-950` zeminler Diyarbakır Surları'nın volkanik Karacadağ bazalt taşını simgeler.
+- **Kehribar & İpek Yolu Sarısı:** `amber-500` ve `amber-400` tonları Mezopotamya güneşi ve tarihi hanların sarı kireçtaşı kemerlerini yansıtır.
+- **Karpuz Kırmızısı:** Diyarbakır'ın coğrafi işaretli karpuzundan ilham alan canlı vurgular.
+- **Tipografi:** Başlıklarda edebi ve tarihi bir ağırlık için `Playfair Display`, arayüz metinlerinde ise yüksek okunurluk sağlayan `Plus Jakarta Sans`.
+
+---
+
+## 💻 Teknoloji Yığını
+
+| Kategori | Teknoloji | Açıklama |
+| :--- | :--- | :--- |
+| **Framework** | [React 19](https://react.dev/) | Modern fonksiyonel bileşenler & React Hooks |
+| **Derleyici / Sunucu** | [Vite 6](https://vitejs.dev/) | Ultra hızlı HMR ve hafif üretim derlemesi |
+| **Stil / Arayüz** | [Tailwind CSS v4](https://tailwindcss.com/) | Modern `@import "tailwindcss";` mimarisi |
+| **Harita Motoru** | [Leaflet](https://leafletjs.com/) + OpenStreetMap | Ücretsiz, kotalara bağlı olmayan interaktif harita |
+| **Animasyonlar** | [Motion (Framer Motion)](https://motion.dev/) | Akıcı geçişler ve modal açılışları |
+| **İkonlar** | [Lucide React](https://lucide.dev/) | Minimalist ve tutarlı vektör ikon seti |
+| **Tip Güvenliği** | [TypeScript 5](https://www.typescriptlang.org/) | Tam tip güvenliği ve genişletilebilir modeller |
+| **Mobil Uyumluluk** | PWA & Capacitor Ready | Doğrudan Android Studio & Xcode derleme desteği |
+
+---
+
+## 🚀 Hızlı Başlangıç
+
+### Önkoşullar
+- Bilgisayarınızda **Node.js** (v18.0 veya üzeri) yüklü olmalıdır.
+- Tercihen `npm`, `pnpm` veya `bun` paket yöneticisi.
+
+### 1. Projeyi Klonlayın
+```bash
+git clone https://github.com/KULLANICI_ADINIZ/helegel-diyarbakir-rehberi.git
+cd helegel-diyarbakir-rehberi
+```
+
+### 2. Bağımlılıkları Yükleyin
+```bash
+npm install
+```
+
+### 3. Geliştirme Sunucusunu Başlatın
+```bash
+npm run dev
+```
+Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresine giderek Helegel'i anında kullanmaya başlayabilirsiniz!
+
+### 4. Üretim Derlemesi (Build)
+```bash
+npm run build
+```
+Oluşan optimize edilmiş statik dosyalar `/dist` klasörüne aktarılacaktır.
+
+---
+
+## 📱 Mobil Cihaza Kurulum (Android & iOS)
+
+Helegel iki farklı mobil kullanım yöntemi sunar:
+
+### 1. Yöntem (En Kolay): PWA Olarak Telefona Ekleme
+Herhangi bir kod derlemeden veya uygulama mağazası beklemeden:
+- **Android (Chrome):** Siteyi açın, sağ üstteki üç noktaya `(⋮)` dokunun ve **"Ana ekrana ekle"** veya **"Uygulamayı yükle"**yi seçin.
+- **iOS (Safari):** Safari'de alt bardaki **"Paylaş"** (kare içinden yukarı ok) simgesine dokunun ve **"Ana Ekrana Ekle"** butonuna basın.
+
+### 2. Yöntem: Android Studio (APK) ve Xcode Derlemesi
+Projeyi [Capacitor](https://capacitorjs.com/) ile resmi bir Android Studio / Xcode projesine dönüştürebilirsiniz:
 
 ```bash
-helegel-tourism-promotion-application/
-├── css/
-│   └── style.css          # Uygulama stilleri
-├── js/
-│   ├── app.js             # Ana uygulama mantığı
-│   ├── map.js             # Leaflet harita entegrasyonu ve marker yönetimi
-│   └── data.js            # Mekanlar, rotalar ve sözlük verileri
-├── assets/
-│   └── images/            # Görseller ve medya ögeleri
-├── index.html             # Ana giriş sayfası
-└── README.md              # Proje dokümantasyonu
+# 1. Capacitor paketlerini yükleyin
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
+
+# 2. Capacitor'ı başlatın ve platformları ekleyin
+npx cap init Helegel com.helegel.app --web-dir dist
+npx cap add android
+npx cap add ios
+
+# 3. Projeyi derleyin ve Android Studio'yu açın
+npm run build
+npx cap sync
+npx cap open android
+```
+Bu komut bilgisayarınızdaki Android Studio'yu otomatik olarak açacaktır. Üst menüdeki yeşil **Run (▶)** butonuna tıklayarak emülatörde veya USB ile bağlı telefonunuzda uygulamanızı çalıştırabilir, `Build > Build APK(s)` ile imzalı APK dosyanızı oluşturabilirsiniz.
+
+---
+
+## 📁 Proje Dosya Yapısı
+
+```text
+├── index.html                  # HTML5 giriş sayfası, SEO ve font tanımları
+├── metadata.json               # AI Studio & uygulama üstveri tanımları
+├── package.json                # Bağımlılıklar ve npm scriptleri
+├── tsconfig.json               # TypeScript yapılandırması
+├── vite.config.ts              # Vite ve Tailwind eklenti yapılandırması
+└── src/
+    ├── main.tsx                # React kök render noktası
+    ├── App.tsx                 # Ana sayfa, sekme yöneticisi ve hub görünümü
+    ├── index.css               # Tailwind CSS v4 ve özel harita stilleri
+    ├── types/
+    │   └── index.ts            # POI, otobüs hatları, turlar, gastronomi tipleri
+    ├── data/
+    │   ├── places.ts           # 60+ Doğrulanmış POI lokasyon koordinatları
+    │   ├── transits.ts         # Havalimanı (Z2, Z3) & Otogar hatları
+    │   ├── tours.ts            # 3 Adet Sur İçi tematik yürüyüş rotası
+    │   ├── gastronomy.ts       # Yöresel lezzetler, fiyatlar & scam uyarıları
+    │   ├── housing.ts          # İlçe güvenlik skorları, kiralar & Sahibinden url
+    │   └── phrases.ts          # Kürtçe - Türkçe pratik konuşma sözlüğü
+    └── components/
+        ├── Navbar.tsx          # Üst gezinti menüsü, sekme butonları
+        ├── InteractiveMap.tsx  # Leaflet harita motoru ve kategori filtreleri
+        ├── TransitGuide.tsx    # Otobüs saatleri, durakları ve bilet rehberi
+        ├── SurTours.tsx        # Yürüyüş rotaları ve adım adım harita rehberi
+        ├── CafeDirectory.tsx   # 40+ Kafe, Cadde 75 ve çalışma mekanları
+        ├── ParksDirectory.tsx  # 15+ Park ve yeşil alan kataloğu
+        ├── GastronomyGuide.tsx # Yeme-içme kültürü ve fiyat şeffaflığı
+        ├── HealthcareGuide.tsx # Hastaneler ve acil numaralar
+        ├── HousingGuide.tsx    # Kiralık ev ve mahalle yaşam kılavuzu
+        ├── Phrasebook.tsx      # Sesletimli yerel sözlük arayüzü
+        ├── WeatherWidget.tsx   # Canlı saatlik gölge/güneş durumu asistanı
+        └── AndroidStudioModal.tsx # Mobil APK derleme rehberi modalı
 ```
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## 🤝 Katkıda Bulunma (Contributing)
 
-Proje bağımsız bir istemci tarafı (client-side) web uygulamasıdır. Herhangi bir backend veya paket yöneticisi kurulumu gerektirmez.
+Diyarbakır sürekli gelişen ve yenilenen bir şehir! Yeni bir kafe eklemek, otobüs saatlerindeki değişiklikleri güncellemek veya yeni bir gezi rotası önermek isterseniz:
 
-1. Repoyu klonlayın:
-   ```bash
-   git clone https://github.com/suaybsavcu/helegel-tourism-promotion-application.git
-   ```
-2. Proje dizinine gidin:
-   ```bash
-   cd helegel-tourism-promotion-application
-   ```
-3. `index.html` dosyasını doğrudan tarayıcınızda açın veya **VS Code Live Server** eklentisini kullanarak çalıştırın.
-
----
-
-## 🤝 Katkıda Bulunma
-
-1. Bu projeyi forklayın (`Fork`).
-2. Yeni bir özellik dalı (branch) oluşturun (`git checkout -b feature/YeniOzellik`).
-3. Değişikliklerinizi commit edin (`git commit -m 'Yeni özellik eklendi'`).
-4. Dalınıza push edin (`git push origin feature/YeniOzellik`).
-5. Bir **Pull Request** açın.
+1. Bu depoyu (repository) forklayın (`Fork`).
+2. Yeni özelliğiniz için bir dal açın (`git checkout -b feature/yeni-lezzet-duragi`).
+3. Değişikliklerinizi yapıp test edin (`npm run lint` & `npm run build`).
+4. Değişikliklerinizi commit edin (`git commit -m 'feat: Yeni Sur içi kahvecisi eklendi'`).
+5. Dalınıza push yapın (`git push origin feature/yeni-lezzet-duragi`).
+6. Bir **Pull Request** açın.
 
 ---
 
 ## 📄 Lisans
 
-Bu proje **MIT Lisansı** altında lisanslanmıştır.
+Bu proje [MIT Lisansı](LICENSE) kapsamında açık kaynak olarak sunulmuştur. Dilediğiniz gibi geliştirebilir, ticari veya kişisel projelerinizde kullanabilirsiniz.
+
+---
+
+<div align="center">
+  <sub>Kadim Şehir Diyarbakır’a Sevgiyle Hazırlanmıştır. 🍉</sub>
+</div>

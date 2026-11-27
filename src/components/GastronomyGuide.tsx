@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { GASTRONOMY_ITEMS, SCAM_PREVENTION_GUIDE } from '../data/gastronomy';
 import { GastronomyItem } from '../types';
-import { Utensils, ShieldCheck, DollarSign, Award, AlertTriangle, ChevronRight, Info } from 'lucide-react';
+import { Utensils, ShieldCheck, DollarSign, Award, AlertTriangle, ChevronRight, ChevronDown } from 'lucide-react';
 
 export const GastronomyGuide: React.FC = () => {
   const [selectedItem, setSelectedItem] = useState<GastronomyItem>(GASTRONOMY_ITEMS[0]);
+  const [showRules, setShowRules] = useState<boolean>(false);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div>
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
@@ -23,28 +24,48 @@ export const GastronomyGuide: React.FC = () => {
         </p>
       </div>
 
-      {/* Scam Protection Alert Box */}
-      <div className="bg-amber-900 text-stone-100 rounded-2xl p-5 lg:p-6 shadow-md border border-amber-950">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
-          <ShieldCheck className="w-5 h-5 text-amber-400" />
-          <span>DİYARBAKIR TURİST KORUMA & FİYAT ŞEFFAFLIK PROTOKOLÜ</span>
-        </div>
-        <p className="mt-2 text-xs text-stone-200 leading-relaxed max-w-2xl">
-          Diyarbakır esnafı misafirperverliğiyle tanınır; ancak kötü niyetli uygulamalara karşı haklarınızı bilmeniz şehri çok daha huzurlu gezmenizi sağlar.
-        </p>
-
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {SCAM_PREVENTION_GUIDE.map((rule, idx) => (
-            <div key={idx} className="bg-amber-950/70 rounded-xl p-3.5 border border-amber-800/60">
-              <span className="text-[11px] font-bold text-amber-400 block mb-1">
-                {rule.title}
+      {/* Collapsible Scam Protection Alert Box */}
+      <div className="bg-amber-900 text-stone-100 rounded-2xl p-4 lg:p-5 shadow-sm border border-amber-950">
+        <button
+          onClick={() => setShowRules((prev) => !prev)}
+          className="w-full flex items-center justify-between gap-3 text-left"
+        >
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0" />
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-300 block">
+                Turist Koruma & Fiyat Şeffaflık Kuralları
               </span>
-              <p className="text-[11px] text-stone-300 leading-snug">
-                {rule.desc}
-              </p>
+              <span className="text-[11px] text-stone-200">
+                Hesap sürprizleriyle karşılaşmamak için 4 altın kuralı inceleyin
+              </span>
             </div>
-          ))}
-        </div>
+          </div>
+          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-950/80 text-amber-300 text-xs font-bold shrink-0">
+            <span>{showRules ? 'Gizle' : 'Kuralları Gör'}</span>
+            <ChevronDown className={`w-4 h-4 transition-transform ${showRules ? 'rotate-180' : ''}`} />
+          </span>
+        </button>
+
+        {showRules && (
+          <div className="mt-4 pt-4 border-t border-amber-800/70">
+            <p className="text-xs text-stone-200 leading-relaxed max-w-2xl mb-3">
+              Diyarbakır esnafı misafirperverliğiyle tanınır; ancak kötü niyetli uygulamalara karşı haklarınızı bilmeniz şehri çok daha huzurlu gezmenizi sağlar.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {SCAM_PREVENTION_GUIDE.map((rule, idx) => (
+                <div key={idx} className="bg-amber-950/70 rounded-xl p-3.5 border border-amber-800/60">
+                  <span className="text-[11px] font-bold text-amber-400 block mb-1">
+                    {rule.title}
+                  </span>
+                  <p className="text-[11px] text-stone-300 leading-snug">
+                    {rule.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Food Directory: Split Layout (Tabs + Detail Card) */}

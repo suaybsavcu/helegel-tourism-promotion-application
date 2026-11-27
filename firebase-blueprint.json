@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and non-PII profile stored for authenticated travelers.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name shown in profile badge."
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["tr", "en", "ku"],
+          "maxLength": 4,
+          "description": "Selected UI language."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "displayName", "preferredLang", "updatedAt"]
+    },
+    "FavoritePlace": {
+      "title": "FavoritePlace",
+      "description": "A Diyarbakir or regional place saved to a user's cloud favorites.",
+      "type": "object",
+      "properties": {
+        "locationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "placeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["historic", "cafe", "park", "health", "food", "hotel", "shopping", "regional"],
+          "maxLength": 20
+        },
+        "zone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["locationId", "userId", "placeName", "category", "zone", "createdAt"]
+    },
+    "TripItinerary": {
+      "title": "TripItinerary",
+      "description": "A multi-day personal or AI-generated Diyarbakir travel itinerary.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "days": {
+          "type": "integer"
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["tr", "en", "ku"],
+          "maxLength": 4
+        },
+        "interestsSummary": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "stops": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "title", "days", "lang", "stops", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User non-PII preferences and profile document."
+    },
+    "/users/{userId}/favorites/{locationId}": {
+      "schema": { "$ref": "#/entities/FavoritePlace" },
+      "description": "User-owned saved favorite places."
+    },
+    "/users/{userId}/itineraries/{itineraryId}": {
+      "schema": { "$ref": "#/entities/TripItinerary" },
+      "description": "User-owned daily trip itineraries."
+    }
+  }
+}

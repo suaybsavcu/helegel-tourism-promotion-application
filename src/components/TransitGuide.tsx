@@ -3,6 +3,7 @@ import { BUS_ROUTES, TRANSIT_HUBS } from '../data/transits';
 import { Bus, Plane, MapPin, ArrowRight, CheckCircle2, AlertCircle, CreditCard, Clock } from 'lucide-react';
 
 export const TransitGuide: React.FC = () => {
+  const [activeView, setActiveView] = useState<'finder' | 'routes'>('finder');
   const [selectedOrigin, setSelectedOrigin] = useState<string>('Havalimanı');
   const [selectedDestination, setSelectedDestination] = useState<string>('Dağkapı (Sur İçi)');
   const [filterType, setFilterType] = useState<'all' | 'havalimani' | 'belediye' | 'dolmus'>('all');
@@ -36,22 +37,50 @@ export const TransitGuide: React.FC = () => {
   const suggestions = getSuggestedRoutes();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Title & Concept Header */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
-          <span>Şehir İçi Ulaşım & Hat Rehberi</span>
-          <span aria-hidden="true">·</span>
-          <span>Havalimanı & Otogar Bağlantıları</span>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800">
+            <span>Şehir İçi Ulaşım & Hat Rehberi</span>
+            <span aria-hidden="true">·</span>
+            <span>Havalimanı & Otogar Bağlantıları</span>
+          </div>
+          <h2 className="mt-1 text-2xl lg:text-3xl font-serif-title font-bold text-stone-900">
+            Diyarbakır Otobüs, Dolmuş ve Ulaşım Rehberi
+          </h2>
+          <p className="mt-2 text-sm text-stone-600 max-w-2xl leading-relaxed">
+            Havalimanından Sur içine giden <strong>Z2 ve Z3</strong> ekspres hatları, Şehirlerarası Otogar’dan kalkan <strong>C11, AY, A1</strong> belediye otobüsleri ve Dağkapı dolmuşları.
+          </p>
         </div>
-        <h2 className="mt-1 text-2xl lg:text-3xl font-serif-title font-bold text-stone-900">
-          Diyarbakır Otobüs, Dolmuş ve Ulaşım Rehberi
-        </h2>
-        <p className="mt-2 text-sm text-stone-600 max-w-3xl leading-relaxed">
-          Havalimanından Sur içine giden <strong>Z2 ve Z3</strong> ekspres hatları, Şehirlerarası Otogar’dan kalkan <strong>C11, AY, A1</strong> belediye otobüsleri ve Dağkapı dolmuşları ile şehri kolayca keşfedin.
-        </p>
+
+        {/* Clean 2-Tab View Switcher */}
+        <div className="inline-flex p-1 bg-stone-100 rounded-xl border border-stone-200 shrink-0 self-start md:self-auto">
+          <button
+            onClick={() => setActiveView('finder')}
+            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+              activeView === 'finder'
+                ? 'bg-stone-900 text-amber-400 shadow-xs'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            Nasıl Giderim?
+          </button>
+          <button
+            onClick={() => setActiveView('routes')}
+            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+              activeView === 'routes'
+                ? 'bg-stone-900 text-amber-400 shadow-xs'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            Tüm Hatlar ({BUS_ROUTES.length})
+          </button>
+        </div>
       </div>
 
+      {activeView === 'finder' && (
+        <div className="space-y-6">
       {/* Smart Route Finder Widget */}
       <div className="bg-stone-900 text-stone-100 rounded-2xl p-5 lg:p-6 shadow-md border border-stone-800">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-amber-400">
@@ -191,15 +220,18 @@ export const TransitGuide: React.FC = () => {
           ))}
         </div>
       </div>
+        </div>
+      )}
 
       {/* All Routes Directory with Segment Filter */}
+      {activeView === 'routes' && (
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h3 className="text-lg font-bold text-stone-900">Tüm Şehir İçi Hat Listesi</h3>
-          <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg overflow-x-auto">
             <button
               onClick={() => setFilterType('all')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 filterType === 'all' ? 'bg-white text-stone-900 shadow-xs font-semibold' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -207,7 +239,7 @@ export const TransitGuide: React.FC = () => {
             </button>
             <button
               onClick={() => setFilterType('havalimani')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 filterType === 'havalimani' ? 'bg-white text-stone-900 shadow-xs font-semibold' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -215,7 +247,7 @@ export const TransitGuide: React.FC = () => {
             </button>
             <button
               onClick={() => setFilterType('belediye')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 filterType === 'belediye' ? 'bg-white text-stone-900 shadow-xs font-semibold' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -223,7 +255,7 @@ export const TransitGuide: React.FC = () => {
             </button>
             <button
               onClick={() => setFilterType('dolmus')}
-              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                 filterType === 'dolmus' ? 'bg-white text-stone-900 shadow-xs font-semibold' : 'text-stone-600 hover:text-stone-900'
               }`}
             >
@@ -277,6 +309,7 @@ export const TransitGuide: React.FC = () => {
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 };

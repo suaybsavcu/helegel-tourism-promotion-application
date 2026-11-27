@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { LOCATIONS } from '../data/places';
 import { LocationItem } from '../types';
-import { Trees, Search, MapPin, Activity, Compass, ExternalLink } from 'lucide-react';
+import { PlaceCardMedia, PlacePlanButton } from './PlaceCardMedia';
+import { Search, MapPin, Clock, ExternalLink } from 'lucide-react';
 
 interface ParksDirectoryProps {
   onFocusLocationOnMap?: (loc: LocationItem) => void;
@@ -114,50 +115,48 @@ export const ParksDirectory: React.FC<ParksDirectoryProps> = ({ onFocusLocationO
       </div>
 
       {/* Parks Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredParks.map((park) => (
           <div
             key={park.id}
-            className="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs hover:border-emerald-700/50 hover:shadow-md transition-all flex flex-col justify-between"
+            className="group bg-white rounded-2xl border border-stone-200 shadow-xs hover:border-emerald-700/50 hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
           >
             <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-emerald-800 uppercase tracking-wide">
-                  {park.zone}
-                </span>
+              <PlaceCardMedia place={park} />
+
+              <div className="p-5">
+                <p className="text-xs text-stone-600 leading-relaxed line-clamp-3">
+                  {park.description}
+                </p>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {park.features.slice(0, 3).map((feat) => (
+                    <span
+                      key={feat}
+                      className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 font-medium border border-emerald-100"
+                    >
+                      {feat}
+                    </span>
+                  ))}
+                </div>
+
                 {park.hours && (
-                  <span className="text-[11px] text-stone-500 font-medium">{park.hours}</span>
+                  <div className="mt-3 flex items-center gap-1 text-[11px] text-stone-500 font-medium">
+                    <Clock className="w-3.5 h-3.5 text-stone-400" />
+                    <span>{park.hours}</span>
+                  </div>
                 )}
-              </div>
-
-              <h4 className="text-base font-bold text-stone-900 mt-1 leading-snug">
-                {park.name}
-              </h4>
-
-              <p className="mt-2 text-xs text-stone-600 leading-relaxed line-clamp-3">
-                {park.description}
-              </p>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {park.features.map((feat) => (
-                  <span
-                    key={feat}
-                    className="text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 font-medium border border-emerald-100"
-                  >
-                    {feat}
-                  </span>
-                ))}
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
-              <span className="text-[11px] truncate max-w-[200px]">{park.address}</span>
+            <div className="px-5 py-3 bg-stone-50/70 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
+              <PlacePlanButton place={park} />
 
               <div className="flex items-center gap-1.5 shrink-0">
                 {onFocusLocationOnMap && (
                   <button
                     onClick={() => onFocusLocationOnMap(park)}
-                    className="p-1.5 text-stone-600 hover:text-emerald-800 hover:bg-stone-100 rounded-md"
+                    className="p-1.5 text-stone-600 hover:text-emerald-800 hover:bg-white rounded-lg"
                     title="Haritada Odaklan"
                   >
                     <MapPin className="w-4 h-4" />
@@ -167,7 +166,7 @@ export const ParksDirectory: React.FC<ParksDirectoryProps> = ({ onFocusLocationO
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(park.name + ' Diyarbakır')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-1.5 text-stone-600 hover:text-emerald-800 hover:bg-stone-100 rounded-md"
+                  className="p-1.5 text-stone-600 hover:text-emerald-800 hover:bg-white rounded-lg"
                   title="Yol Tarifi Al"
                 >
                   <ExternalLink className="w-4 h-4" />

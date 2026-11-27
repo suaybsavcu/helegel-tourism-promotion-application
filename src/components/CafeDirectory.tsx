@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { LOCATIONS } from '../data/places';
 import { LocationItem } from '../types';
-import { Coffee, Search, MapPin, Clock, Star, ExternalLink, Sparkles, Filter } from 'lucide-react';
+import { PlaceCardMedia, PlacePlanButton } from './PlaceCardMedia';
+import { Coffee, Search, MapPin, Clock, ExternalLink } from 'lucide-react';
 
 interface CafeDirectoryProps {
   onFocusLocationOnMap?: (loc: LocationItem) => void;
@@ -147,65 +148,56 @@ export const CafeDirectory: React.FC<CafeDirectoryProps> = ({ onFocusLocationOnM
       </div>
 
       {/* Cafes Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredCafes.map((cafe) => (
           <div
             key={cafe.id}
-            className="bg-white rounded-2xl p-5 border border-stone-200 shadow-xs hover:border-amber-700/50 hover:shadow-md transition-all flex flex-col justify-between"
+            className="group bg-white rounded-2xl border border-stone-200 shadow-xs hover:border-amber-700/50 hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
           >
             <div>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wide">
-                    {cafe.zone}
-                  </span>
-                  <h4 className="text-base font-bold text-stone-900 leading-snug mt-0.5">
-                    {cafe.name}
-                  </h4>
+              <PlaceCardMedia place={cafe} />
+
+              <div className="p-5">
+                <p className="text-xs text-stone-600 leading-relaxed line-clamp-3">
+                  {cafe.description}
+                </p>
+
+                {/* Features Tag Strip */}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {cafe.features.slice(0, 3).map((feat) => (
+                    <span
+                      key={feat}
+                      className="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-medium"
+                    >
+                      {feat}
+                    </span>
+                  ))}
                 </div>
-                {cafe.rating && (
-                  <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-xs font-bold shrink-0">
-                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                    <span>{cafe.rating}</span>
+
+                {(cafe.hours || cafe.priceLevel) && (
+                  <div className="mt-3 flex items-center gap-2 text-[11px] text-stone-500">
+                    {cafe.hours && (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-stone-400" />
+                        {cafe.hours}
+                      </span>
+                    )}
+                    {cafe.priceLevel && (
+                      <span className="font-bold text-stone-700">· {cafe.priceLevel}</span>
+                    )}
                   </div>
                 )}
-              </div>
-
-              <p className="mt-2.5 text-xs text-stone-600 leading-relaxed line-clamp-3">
-                {cafe.description}
-              </p>
-
-              {/* Features Tag Strip */}
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {cafe.features.map((feat) => (
-                  <span
-                    key={feat}
-                    className="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-medium"
-                  >
-                    {feat}
-                  </span>
-                ))}
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500">
-              <div className="flex items-center gap-1.5">
-                {cafe.hours && (
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-stone-400" />
-                    <span className="text-[11px]">{cafe.hours}</span>
-                  </div>
-                )}
-                {cafe.priceLevel && (
-                  <span className="font-bold text-stone-700 ml-1">{cafe.priceLevel}</span>
-                )}
-              </div>
+            <div className="px-5 py-3 bg-stone-50/70 border-t border-stone-100 flex items-center justify-between gap-2 text-xs text-stone-500">
+              <PlacePlanButton place={cafe} />
 
               <div className="flex items-center gap-1.5">
                 {onFocusLocationOnMap && (
                   <button
                     onClick={() => onFocusLocationOnMap(cafe)}
-                    className="p-1.5 text-stone-600 hover:text-amber-800 hover:bg-stone-100 rounded-md"
+                    className="p-1.5 text-stone-600 hover:text-amber-800 hover:bg-white rounded-lg"
                     title="Haritada Göster"
                   >
                     <MapPin className="w-4 h-4" />
@@ -215,7 +207,7 @@ export const CafeDirectory: React.FC<CafeDirectoryProps> = ({ onFocusLocationOnM
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cafe.name + ' Diyarbakır')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-1.5 text-stone-600 hover:text-amber-800 hover:bg-stone-100 rounded-md"
+                  className="p-1.5 text-stone-600 hover:text-amber-800 hover:bg-white rounded-lg"
                   title="Google Haritalar"
                 >
                   <ExternalLink className="w-4 h-4" />

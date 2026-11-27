@@ -1,351 +1,296 @@
 import React, { useState } from 'react';
-import { Navbar } from './components/Navbar';
+import { Navbar, ALL_SECTIONS } from './components/Navbar';
 import { InteractiveMap } from './components/InteractiveMap';
 import { TransitGuide } from './components/TransitGuide';
 import { SurTours } from './components/SurTours';
+import { RegionalRoutesGuide } from './components/RegionalRoutesGuide';
+import { SmartPlannerGuide } from './components/SmartPlannerGuide';
 import { CafeDirectory } from './components/CafeDirectory';
 import { ParksDirectory } from './components/ParksDirectory';
 import { GastronomyGuide } from './components/GastronomyGuide';
 import { HealthcareGuide } from './components/HealthcareGuide';
 import { HousingGuide } from './components/HousingGuide';
 import { Phrasebook } from './components/Phrasebook';
+import { HotelsGuide } from './components/HotelsGuide';
+import { ShoppingEntertainmentGuide } from './components/ShoppingEntertainmentGuide';
 import { WeatherWidget } from './components/WeatherWidget';
+import { CultureEventsGuide } from './components/CultureEventsGuide';
+import { BudgetChecklistGuide } from './components/BudgetChecklistGuide';
 import { AndroidStudioModal } from './components/AndroidStudioModal';
+import { useLanguage } from './contexts/LanguageContext';
+import { useTravelCloud } from './contexts/TravelCloudContext';
 import { CategoryType, LocationItem } from './types';
-import { LOCATIONS } from './data/places';
 import {
-  Compass,
-  Bus,
   MapPin,
-  Coffee,
-  Trees,
-  Utensils,
-  HeartPulse,
-  Home,
-  Languages,
-  PhoneCall,
-  CheckCircle,
-  ExternalLink,
   ChevronRight,
+  ArrowLeft,
+  Map,
   Sparkles,
+  AlertCircle,
+  X,
 } from 'lucide-react';
 
 export default function App() {
+  const { t } = useLanguage();
+  const { toastMessage, authError, clearAuthError } = useTravelCloud();
+
   const [activeTab, setActiveTab] = useState<string>('all');
   const [mapCategory, setMapCategory] = useState<CategoryType>('all');
   const [selectedTourId, setSelectedTourId] = useState<string | null>('ekspres-sur');
+  const [focusedLocation, setFocusedLocation] = useState<LocationItem | null>(null);
   const [isAndroidModalOpen, setIsAndroidModalOpen] = useState<boolean>(false);
 
+  const navigateToTab = (tab: string) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectTourOnMap = (tourId: string) => {
+    setFocusedLocation(null);
     setSelectedTourId(tourId);
     setMapCategory('historic');
-    // Scroll smoothly to map section if in general portal
-    const mapElement = document.getElementById('helegel-map-section');
-    if (mapElement) {
-      mapElement.scrollIntoView({ behavior: 'smooth' });
+    if (activeTab === 'all') {
+      const mapElement = document.getElementById('helegel-map-section');
+      if (mapElement) {
+        mapElement.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handleFocusLocationOnMap = (loc: LocationItem) => {
+    setFocusedLocation(loc);
     setMapCategory(loc.category);
-    const mapElement = document.getElementById('helegel-map-section');
-    if (mapElement) {
-      mapElement.scrollIntoView({ behavior: 'smooth' });
-    }
+    setActiveTab('map');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const currentSectionMeta = ALL_SECTIONS.find((s) => s.id === activeTab);
+  const directoryCards = ALL_SECTIONS.filter((s) => s.id !== 'all');
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900 flex flex-col">
-      {/* Top Bar Navigation */}
+      {/* Top Bar & Floating Dark-Amber Mobile Dock */}
       <Navbar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={navigateToTab}
         onOpenAndroidGuide={() => setIsAndroidModalOpen(true)}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
-        {/* Weather & Sun/Shade Guidance Strip (Always Visible) */}
-        <WeatherWidget />
+      {/* Non-intrusive Feedback Toast & Auth Notice */}
+      {toastMessage && (
+        <div className="fixed bottom-24 lg:bottom-6 right-4 z-50 bg-stone-900 text-amber-300 text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl border border-stone-700 max-w-xs">
+          {toastMessage}
+        </div>
+      )}
 
-        {/* Tab 1: Comprehensive City Portal (The "Hepsi" Hub View) */}
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-7">
+        {authError && (
+          <div className="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+              <span className="font-semibold">{authError}</span>
+            </div>
+            <button onClick={clearAuthError} className="p-1 text-amber-800 hover:text-amber-950">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Back / Orientation Bar when inside any sub-section */}
+        {activeTab !== 'all' && currentSectionMeta && (
+          <div className="bg-white rounded-2xl px-4 py-3 border border-stone-200 shadow-xs flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                onClick={() => navigateToTab('all')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-stone-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.homeBtn}</span>
+              </button>
+              <span className="text-stone-300">/</span>
+              <span className="text-xs sm:text-sm font-bold text-stone-900 truncate">
+                {t.sections[currentSectionMeta.id]?.label || currentSectionMeta.id}
+              </span>
+            </div>
+
+            {activeTab !== 'map' && (
+              <button
+                onClick={() => navigateToTab('map')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-amber-950 bg-amber-400 hover:bg-amber-300 rounded-xl transition-colors shrink-0"
+              >
+                <Map className="w-3.5 h-3.5" />
+                <span>{t.mapBtn}</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Live Weather & Currency Bar on Home */}
+        {activeTab === 'all' && <WeatherWidget />}
+
+        {/* Tab 1: Clean Tour-App Home Screen */}
         {activeTab === 'all' && (
-          <div className="space-y-12">
-            {/* Hero Section */}
-            <div className="relative rounded-3xl overflow-hidden bg-stone-900 text-stone-100 p-6 sm:p-10 lg:p-12 border border-stone-800 shadow-xl">
-              <div className="max-w-3xl space-y-4">
-                <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-amber-400 uppercase">
-                  <span>Kadim Medeniyetlerin Kalbi</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Diyarbakır Şehir Portalı</span>
+          <div className="space-y-8">
+            {/* Airy, Uncluttered Welcome Hero */}
+            <div className="rounded-3xl bg-stone-900 text-stone-100 p-6 sm:p-9 border border-stone-800 shadow-lg">
+              <div className="max-w-2xl space-y-3.5">
+                <div className="text-[11px] font-bold tracking-widest text-amber-400 uppercase">
+                  {t.heroEyebrow}
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif-title font-bold text-white tracking-tight leading-tight">
-                  Helegel! Diyarbakır’a Hoş Geldiniz.
+                <h1 className="text-2xl sm:text-4xl font-serif-title font-bold text-white tracking-tight leading-tight">
+                  {t.heroTitle}
                 </h1>
 
-                <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
-                  Havalimanından (Z2, Z3) ve otogardan (C11, AY, A1) Sur içine ulaşım; kaybolmadan gezdiren 3 hazır yürüyüş rotası, Cadde 75’in 40+ seçkin kafesi, 15+ büyük parkı, yerel lezzetleri ve kiralık ev rehberi tek bir ekranda.
-                </p>
+                <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">{t.heroDesc}</p>
 
-                {/* Quick Action Badges */}
-                <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                {/* Primary Actions */}
+                <div className="pt-1 flex flex-wrap items-center gap-2.5">
                   <button
-                    onClick={() => setActiveTab('transit')}
-                    className="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 rounded-xl transition-colors flex items-center gap-1.5"
+                    onClick={() => navigateToTab('map')}
+                    className="px-4 py-2.5 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-stone-950 rounded-xl transition-colors flex items-center gap-1.5 shadow-xs"
                   >
-                    <Bus className="w-4 h-4" />
-                    <span>Havalimanı & Otogar Hatları</span>
+                    <Map className="w-4 h-4" />
+                    <span>{t.heroPrimaryBtn}</span>
                   </button>
                   <button
-                    onClick={() => setActiveTab('tours')}
-                    className="px-4 py-2 text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl border border-stone-700 transition-colors flex items-center gap-1.5"
+                    onClick={() => navigateToTab('tours')}
+                    className="px-4 py-2.5 text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-stone-100 rounded-xl border border-stone-700 transition-colors flex items-center gap-1.5"
                   >
                     <MapPin className="w-4 h-4 text-amber-400" />
-                    <span>Sur İçi Yürüyüş Turları</span>
+                    <span>{t.heroSecondaryBtn}</span>
                   </button>
                   <button
-                    onClick={() => setActiveTab('cafes')}
-                    className="px-4 py-2 text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl border border-stone-700 transition-colors flex items-center gap-1.5"
+                    onClick={() => navigateToTab('planner')}
+                    className="px-4 py-2.5 text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-amber-300 rounded-xl border border-amber-500/40 transition-colors flex items-center gap-1.5"
                   >
-                    <Coffee className="w-4 h-4 text-red-400" />
-                    <span>40+ Kafe & Cadde 75</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('food')}
-                    className="px-4 py-2 text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl border border-stone-700 transition-colors flex items-center gap-1.5"
-                  >
-                    <Utensils className="w-4 h-4 text-amber-400" />
-                    <span>Ne Yenir & Fiyatlar</span>
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span>{t.heroPlannerBtn}</span>
                   </button>
                 </div>
               </div>
 
-              {/* Statistics Strip */}
-              <div className="mt-8 pt-6 border-t border-stone-800 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-                <div>
-                  <span className="text-xl font-extrabold text-amber-400 tabular-nums">8.000+ Yıl</span>
-                  <span className="block text-stone-400 mt-0.5">Kesintisiz Yaşam & Kültür</span>
-                </div>
-                <div>
-                  <span className="text-xl font-extrabold text-white tabular-nums">40+ Kafe</span>
-                  <span className="block text-stone-400 mt-0.5">Cadde 75, Diclekent & Sur</span>
-                </div>
-                <div>
-                  <span className="text-xl font-extrabold text-white tabular-nums">15+ Park</span>
-                  <span className="block text-stone-400 mt-0.5">Millet Bahçesi & Tematik Alanlar</span>
-                </div>
-                <div>
-                  <span className="text-xl font-extrabold text-amber-400 tabular-nums">%100</span>
-                  <span className="block text-stone-400 mt-0.5">Çevrimdışı & Güvenilir Veri</span>
-                </div>
+              {/* Subtle Single-Line Summary Strip */}
+              <div className="mt-6 pt-4 border-t border-stone-800/80 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-stone-400">
+                <span className="text-amber-400 font-bold">{t.statsYears}</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-white font-semibold">{t.statsCafes}</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-white font-semibold">{t.statsParks}</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-amber-400 font-bold">{t.statsOffline}</span>
               </div>
             </div>
 
-            {/* Interactive Map Section (Leaflet OSM) */}
-            <section id="helegel-map-section" className="space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            {/* Eye-Catching Visual Menu Grid ("Ne Nerede?") */}
+            <section className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                    İnteraktif Şehir Haritası & Canlı Konumlar
-                  </span>
-                  <h2 className="text-2xl font-serif-title font-bold text-stone-900">
-                    Diyarbakır’ı Harita Üzerinde Keşfedin
+                  <h2 className="text-xl sm:text-2xl font-serif-title font-bold text-stone-900">
+                    {t.guideMenuTitle}
                   </h2>
+                  <p className="text-xs text-stone-500 mt-0.5">{t.guideMenuSubtitle}</p>
                 </div>
-                <div className="text-xs text-stone-500">
-                  İşaretçilere tıklayarak mekan ayrıntılarını ve navigasyon yol tarifini açın.
-                </div>
+                <span className="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-200">
+                  {directoryCards.length} {t.sectionsCountLabel}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                {directoryCards.map((card) => {
+                  const Icon = card.icon;
+                  const meta = t.sections[card.id];
+                  return (
+                    <button
+                      key={card.id}
+                      onClick={() => navigateToTab(card.id)}
+                      className="group bg-white hover:bg-amber-50/40 rounded-2xl p-4 sm:p-5 border border-stone-200 hover:border-amber-500 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between gap-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className={`p-2.5 sm:p-3 rounded-xl shadow-xs ${card.iconBox}`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-amber-700 group-hover:translate-x-0.5 transition-all" />
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm sm:text-base font-bold text-stone-900 group-hover:text-amber-900 leading-tight">
+                          {meta?.label || card.id}
+                        </h3>
+                        <p className="text-[11px] sm:text-xs font-medium text-stone-500 mt-1">
+                          {meta?.hint || ''}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Interactive Map Section right on Home */}
+            <section id="helegel-map-section" className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <h2 className="text-xl sm:text-2xl font-serif-title font-bold text-stone-900">
+                  {t.liveMapTitle}
+                </h2>
+                <span className="text-xs text-stone-500">{t.liveMapHint}</span>
               </div>
 
               <InteractiveMap
                 selectedCategory={mapCategory}
                 onSelectCategory={setMapCategory}
                 selectedTourId={selectedTourId}
+                focusedLocation={focusedLocation}
               />
-            </section>
-
-            {/* Quick Sur İçi Walking Tours Feature */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                    Tarihi Merkez
-                  </span>
-                  <h3 className="text-xl font-bold text-stone-900">
-                    Öne Çıkan Sur İçi Yürüyüş Rotaları
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveTab('tours')}
-                  className="text-xs font-semibold text-amber-800 hover:text-amber-900 flex items-center gap-1"
-                >
-                  <span>Tüm Turları ve Hikayeleri Gör</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <SurTours
-                onSelectTourOnMap={handleSelectTourOnMap}
-                selectedTourId={selectedTourId}
-              />
-            </section>
-
-            {/* Quick Transit Snippet */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                    Ulaşım Kolaylığı
-                  </span>
-                  <h3 className="text-xl font-bold text-stone-900">
-                    Havalimanı & Otogar Otobüs Hatları
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveTab('transit')}
-                  className="text-xs font-semibold text-amber-800 hover:text-amber-900 flex items-center gap-1"
-                >
-                  <span>Tüm Hatları ve Durakları İncele</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <TransitGuide />
-            </section>
-
-            {/* 40+ Cafes Showcase */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-red-800">
-                    Sosyal Yaşam & Kahve
-                  </span>
-                  <h3 className="text-xl font-bold text-stone-900">
-                    Cadde 75, Diclekent ve Tarihi Han Kahveleri (40+ Kafe)
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveTab('cafes')}
-                  className="text-xs font-semibold text-red-800 hover:text-red-900 flex items-center gap-1"
-                >
-                  <span>Filtrele ve Hepsini Gör</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <CafeDirectory onFocusLocationOnMap={handleFocusLocationOnMap} />
-            </section>
-
-            {/* 15+ Parks & Green Zones */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                    Doğa ve Dinlenme
-                  </span>
-                  <h3 className="text-xl font-bold text-stone-900">
-                    Büyük Şehir Parkları & Millet Bahçeleri (15+ Park)
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveTab('parks')}
-                  className="text-xs font-semibold text-emerald-800 hover:text-emerald-900 flex items-center gap-1"
-                >
-                  <span>Tüm Parkları Gör</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <ParksDirectory onFocusLocationOnMap={handleFocusLocationOnMap} />
-            </section>
-
-            {/* Gastronomy & Pricing Transparency */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                    Lezzet Rehberi
-                  </span>
-                  <h3 className="text-xl font-bold text-stone-900">
-                    Diyarbakır Mutfağı & Ortalama Fiyat Tablosu
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveTab('food')}
-                  className="text-xs font-semibold text-amber-800 hover:text-amber-900 flex items-center gap-1"
-                >
-                  <span>Tüm Lezzetleri Aç</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <GastronomyGuide />
-            </section>
-
-            {/* Healthcare & Emergency Banner */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-blue-800">
-                    Sağlık & Eczaneler
-                  </span>
-                  <h3 className="text-xl font-bold text-stone-900">
-                    Özel Memorial, Bower, Üniversite & Devlet Hastaneleri
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveTab('health')}
-                  className="text-xs font-semibold text-blue-800 hover:text-blue-900 flex items-center gap-1"
-                >
-                  <span>Sağlık Merkezlerini Gör</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <HealthcareGuide />
-            </section>
-
-            {/* Housing & Sahibinden Integration */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">
-                    Kiralık Konut
-                  </span>
-                  <h3 className="text-xl font-bold text-stone-900">
-                    Sahibinden Diyarbakır Kiralık Ev Arama & Semt Rehberi
-                  </h3>
-                </div>
-                <button
-                  onClick={() => setActiveTab('housing')}
-                  className="text-xs font-semibold text-amber-800 hover:text-amber-900 flex items-center gap-1"
-                >
-                  <span>Semt Karşılaştırmalarını Aç</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <HousingGuide />
-            </section>
-
-            {/* Language Phrase Cards */}
-            <section className="space-y-4">
-              <Phrasebook />
             </section>
           </div>
         )}
 
-        {/* Tab 2: Transit Guide Detailed View */}
+        {/* Dedicated Map Tab */}
+        {activeTab === 'map' && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-2xl lg:text-3xl font-serif-title font-bold text-stone-900">
+                {t.mapPageTitle}
+              </h2>
+              <p className="mt-1 text-sm text-stone-600">{t.mapPageSubtitle}</p>
+            </div>
+            <InteractiveMap
+              selectedCategory={mapCategory}
+              onSelectCategory={(cat) => {
+                setFocusedLocation(null);
+                setMapCategory(cat);
+              }}
+              selectedTourId={selectedTourId}
+              focusedLocation={focusedLocation}
+            />
+          </div>
+        )}
+
+        {/* Smart Planner & Cloud Favorites */}
+        {activeTab === 'planner' && (
+          <SmartPlannerGuide onFocusLocationOnMap={handleFocusLocationOnMap} />
+        )}
+
+        {/* Regional Day Trips */}
+        {activeTab === 'regional' && (
+          <RegionalRoutesGuide onFocusLocationOnMap={handleFocusLocationOnMap} />
+        )}
+
+        {/* Transit Guide Detailed View */}
         {activeTab === 'transit' && <TransitGuide />}
 
-        {/* Tab 3: Sur Tours Detailed View */}
+        {/* Sur Tours Detailed View */}
         {activeTab === 'tours' && (
           <div className="space-y-6">
             <InteractiveMap
               selectedCategory="historic"
               onSelectCategory={setMapCategory}
               selectedTourId={selectedTourId}
+              focusedLocation={focusedLocation}
             />
             <SurTours
               onSelectTourOnMap={handleSelectTourOnMap}
@@ -354,28 +299,49 @@ export default function App() {
           </div>
         )}
 
-        {/* Tab 4: 40+ Cafes Directory */}
+        {/* 40+ Cafes Directory */}
         {activeTab === 'cafes' && (
           <CafeDirectory onFocusLocationOnMap={handleFocusLocationOnMap} />
         )}
 
-        {/* Tab 5: 15+ Parks Directory */}
+        {/* 15+ Parks Directory */}
         {activeTab === 'parks' && (
           <ParksDirectory onFocusLocationOnMap={handleFocusLocationOnMap} />
         )}
 
-        {/* Tab 6: Gastronomy & Price Transparency */}
+        {/* Gastronomy & Price Transparency */}
         {activeTab === 'food' && <GastronomyGuide />}
 
-        {/* Tab 7: Healthcare & Hospitals */}
+        {/* Healthcare & Hospitals */}
         {activeTab === 'health' && <HealthcareGuide />}
 
-        {/* Tab 8: Housing & Sahibinden Links */}
+        {/* Housing & Sahibinden Links */}
         {activeTab === 'housing' && <HousingGuide />}
+
+        {/* Language Phrase Cards */}
+        {activeTab === 'phrases' && <Phrasebook />}
+
+        {/* Hotels & Accommodation */}
+        {activeTab === 'hotels' && (
+          <HotelsGuide onFocusLocationOnMap={handleFocusLocationOnMap} />
+        )}
+
+        {/* Malls, Lunapark, Entertainment & Shopping */}
+        {activeTab === 'shopping' && (
+          <ShoppingEntertainmentGuide onFocusLocationOnMap={handleFocusLocationOnMap} />
+        )}
+
+        {/* Museums, Festivals & Golden-Hour Photo Spots */}
+        {activeTab === 'culture' && (
+          <CultureEventsGuide onFocusLocationOnMap={handleFocusLocationOnMap} />
+        )}
+
+        {/* Trip Budget Calculator & Packing Checklist */}
+        {activeTab === 'budget' && <BudgetChecklistGuide />}
       </main>
 
-      {/* Footer */}
-      <footer className="mt-16 bg-stone-900 text-stone-300 border-t border-stone-800 py-10">
+      {/* Footer (extra bottom padding on mobile for floating dock) */}
+      <footer className="mt-14 bg-stone-900 text-stone-300 border-t border-stone-800 pt-10 pb-28 lg:pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-3">
@@ -383,10 +349,10 @@ export default function App() {
                 HELEGEL
               </span>
               <p className="text-xs text-stone-400 leading-relaxed">
-                Diyarbakır’a ilk kez gelen turistler, memurlar, öğrenciler ve misafirler için hazırlanmış bağımsız, güvenilir şehir portalı ve rehberi.
+                Diyarbakır’a ilk kez gelen turistler, memurlar, öğrenciler ve misafirler için hazırlanmış bağımsız, güvenilir şehir ve bölge portalı.
               </p>
               <div className="text-[11px] text-amber-400 font-medium">
-                PWA Uyumlu · Mobil ve Masaüstü Destekli
+                TR · EN · KU · Bulut & Akıllı Planlayıcı
               </div>
             </div>
 
@@ -396,23 +362,38 @@ export default function App() {
               </h4>
               <ul className="space-y-2 text-xs">
                 <li>
-                  <button onClick={() => setActiveTab('transit')} className="hover:text-amber-400 transition-colors">
+                  <button onClick={() => navigateToTab('regional')} className="hover:text-amber-400 transition-colors">
+                    Zerzevan, Eğil & Malabadi Rotaları
+                  </button>
+                </li>
+                <li>
+                  <button onClick={() => navigateToTab('planner')} className="hover:text-amber-400 transition-colors">
+                    Akıllı Gezi Planlayıcı & Favoriler
+                  </button>
+                </li>
+                <li>
+                  <button onClick={() => navigateToTab('transit')} className="hover:text-amber-400 transition-colors">
                     Havalimanı (Z2, Z3) & Otogar (C11, AY, A1)
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => setActiveTab('tours')} className="hover:text-amber-400 transition-colors">
-                    Sur İçi 2 Saatlik & Yarım Günlük Rotalar
+                  <button onClick={() => navigateToTab('tours')} className="hover:text-amber-400 transition-colors">
+                    Sur İçi Yürüyüş Rotaları
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => setActiveTab('cafes')} className="hover:text-amber-400 transition-colors">
+                  <button onClick={() => navigateToTab('cafes')} className="hover:text-amber-400 transition-colors">
                     Cadde 75 & Winstown 40+ Kafe
                   </button>
                 </li>
                 <li>
-                  <button onClick={() => setActiveTab('parks')} className="hover:text-amber-400 transition-colors">
-                    15+ Millet Bahçesi & Parklar
+                  <button onClick={() => navigateToTab('hotels')} className="hover:text-amber-400 transition-colors">
+                    Oteller & Tarihi Sur Konakları
+                  </button>
+                </li>
+                <li>
+                  <button onClick={() => navigateToTab('shopping')} className="hover:text-amber-400 transition-colors">
+                    AVM, Lunapark & Çarşılar
                   </button>
                 </li>
               </ul>
@@ -448,8 +429,8 @@ export default function App() {
           </div>
 
           <div className="mt-8 pt-6 border-t border-stone-800 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-2">
-            <span>© 2026 Helegel — Diyarbakır Şehir Portalı. Tüm hakları saklıdır.</span>
-            <span>Açık Kaynak OpenStreetMap & Leaflet Entegrasyonu</span>
+            <span>© 2026 Helegel — Diyarbakır Şehir & Bölge Portalı.</span>
+            <span>OpenStreetMap · Open-Meteo · Firebase Cloud</span>
           </div>
         </div>
       </footer>
