@@ -3,6 +3,7 @@ import express, { type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
+import { sanitizeStops, type RawStop } from './src/lib/itinerary.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -143,28 +144,13 @@ async function startServer() {
         return;
       }
 
-      const parsed = JSON.parse(rawText) as {
-        title?: string;
-        stops?: Array<{
-          day: number;
-          time: string;
-          title: string;
-          locationId: string;
-          category?: string;
-          tip?: string;
-        }>;
-      };
+      const parsed = JSON.parse(rawText) as { title?: string; stops?: RawStop[] };
 
       const validIds = new Set(places.map((p) => p.id));
-      const fallbackId = places[0].id;
-      const sanitizedStops = (parsed.stops || []).slice(0, 24).map((s) => ({
-        day: Math.min(Math.max(Math.round(Number(s.day) || 1), 1), days),
-        time: String(s.time || '10:00').slice(0, 20),
-        title: String(s.title || 'Diyarbakır Durağı').slice(0, 120),
-        locationId: validIds.has(s.locationId) ? s.locationId : fallbackId,
-        category: String(s.category || 'historic').slice(0, 20),
-        tip: String(s.tip || '').slice(0, 240),
-      }));
+      const { stops: sanitizedStops, droppedUnknownIds } = sanitizeStops(parsed.stops, validIds, days);
+      if (droppedUnknownIds > 0) {
+        console.warn(`Planner returned ${droppedUnknownIds} stop(s) with unknown locationId; dropped.`);
+      }
 
       if (sanitizedStops.length === 0) {
         res.status(502).json({ error: 'Planner returned no itinerary stops.' });

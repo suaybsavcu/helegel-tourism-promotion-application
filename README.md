@@ -1,8 +1,8 @@
 # 🏰 Helegel - Diyarbakır Rehberi & Şehir Portalı
 
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9-199900?logo=leaflet&logoColor=white)](https://leafletjs.com/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Ready-orange?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
@@ -155,6 +155,13 @@ npm run build
 ```
 Oluşan optimize edilmiş statik dosyalar `/dist` klasörüne aktarılacaktır.
 
+### 5. Testler ve Tip Kontrolü
+```bash
+npm test        # tests/*.test.ts (node:test + tsx)
+npm run lint    # tsc --noEmit
+```
+AI gezi planlayıcısının (`/api/plan-itinerary`) çıktısı `src/lib/itinerary.ts` ile doğrulanır: katalogda olmayan `locationId` içeren duraklar atılır, gün aralığı sınırlanır, saatler `HH:MM` biçimine getirilir ve duraklar gün/saat sırasına dizilir.
+
 ---
 
 ## 📱 Mobil Cihaza Kurulum (Android & iOS)
@@ -195,10 +202,15 @@ Bu komut bilgisayarınızdaki Android Studio'yu otomatik olarak açacaktır. Üs
 ├── package.json                # Bağımlılıklar ve npm scriptleri
 ├── tsconfig.json               # TypeScript yapılandırması
 ├── vite.config.ts              # Vite ve Tailwind eklenti yapılandırması
+├── server.ts                   # Express API (sağlık kontrolü + Gemini gezi planlayıcı)
+├── tests/
+│   └── itinerary.test.ts       # Planlayıcı çıktı doğrulama testleri
 └── src/
     ├── main.tsx                # React kök render noktası
     ├── App.tsx                 # Ana sayfa, sekme yöneticisi ve hub görünümü
     ├── index.css               # Tailwind CSS v4 ve özel harita stilleri
+    ├── lib/
+    │   └── itinerary.ts        # AI planlayıcı çıktısını doğrulama (saf fonksiyonlar)
     ├── types/
     │   └── index.ts            # POI, otobüs hatları, turlar, gastronomi tipleri
     ├── data/
@@ -231,7 +243,7 @@ Diyarbakır sürekli gelişen ve yenilenen bir şehir! Yeni bir kafe eklemek, ot
 
 1. Bu depoyu (repository) forklayın (`Fork`).
 2. Yeni özelliğiniz için bir dal açın (`git checkout -b feature/yeni-lezzet-duragi`).
-3. Değişikliklerinizi yapıp test edin (`npm run lint` & `npm run build`).
+3. Değişikliklerinizi yapıp test edin (`npm test`, `npm run lint` & `npm run build`).
 4. Değişikliklerinizi commit edin (`git commit -m 'feat: Yeni Sur içi kahvecisi eklendi'`).
 5. Dalınıza push yapın (`git push origin feature/yeni-lezzet-duragi`).
 6. Bir **Pull Request** açın.

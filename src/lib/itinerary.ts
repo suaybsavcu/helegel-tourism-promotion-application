@@ -1,0 +1,73 @@
+/**
+ * Pure helpers for validating the AI itinerary planner's JSON output.
+ * Kept free of Express / Gemini imports so they can be unit-tested directly.
+ */
+
+export interface RawStop {
+  day?: unknown;
+  time?: unknown;
+  title?: unknown;
+  locationId?: unknown;
+  category?: unknown;
+  tip?: unknown;
+}
+
+export interface ItineraryStop {
+  day: number;
+  time: string;
+  title: string;
+  locationId: string;
+  category: string;
+  tip: string;
+}
+
+export interface SanitizeResult {
+  stops: ItineraryStop[];
+  /** Number of stops dropped because their locationId was not in the catalog. */
+  droppedUnknownIds: number;
+}
+
+const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+
+/** Normalizes "9:5"-style or invalid times to "HH:MM"; falls back to "10:00". */
+export function normalizeTime(value: unknown): string {
+  const match = TIME_RE.exec(String(value ?? '').trim());
+  if (!match) return '10:00';
+  return `${match[1].padStart(2, '0')}:${match[2]}`;
+}
+
+/**
+ * Validates planner stops against the place catalog.
+ *
+ * Stops whose locationId is not in `validIds` are dropped (instead of being
+ * silently remapped to another place), days are clamped to [1, days], and the
+ * result is sorted by day and time so the UI always shows a chronological plan.
+ */
+export function sanitizeStops(
+  rawStops: RawStop[] | undefined,
+  validIds: Set<string>,
+  days: number,
+  maxStops = 24,
+): SanitizeResult {
+  const stops: ItineraryStop[] = [];
+  let droppedUnknownIds = 0;
+
+  for (const s of (rawStops || []).slice(0, maxStops)) {
+    const locationId = String(s.locationId ?? '');
+    if (!validIds.has(locationId)) {
+      droppedUnknownIds += 1;
+      continue;
+    }
+    stops.push({
+      day: Math.min(Math.max(Math.round(Number(s.day) || 1), 1), days),
+      time: normalizeTime(s.time),
+      title: String(s.title || 'Diyarbakır Durağı').slice(0, 120),
+      locationId,
+      category: String(s.category || 'historic').slice(0, 20),
+      tip: String(s.tip || '').slice(0, 240),
+    });
+  }
+
+  stops.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
+  return { stops, droppedUnknownIds };
+}
