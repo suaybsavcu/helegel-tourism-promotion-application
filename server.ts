@@ -4,25 +4,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 import { sanitizeStops, type RawStop } from './src/lib/itinerary.ts';
+import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-interface PlaceCandidate {
-  id: string;
-  name: string;
-  category: string;
-  zone: string;
-  popularFor?: string;
-}
-
-interface PlanRequestBody {
-  days?: number;
-  interests?: string[];
-  lang?: 'tr' | 'en' | 'ku';
-  includeRegional?: boolean;
-  availablePlaces?: PlaceCandidate[];
-}
 
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -51,19 +36,11 @@ async function startServer() {
 
   app.post('/api/plan-itinerary', async (req: Request, res: Response) => {
     try {
-      const body = (req.body || {}) as PlanRequestBody;
-      const days = Math.min(Math.max(Number(body.days) || 1, 1), 3);
-      const lang = body.lang === 'en' || body.lang === 'ku' ? body.lang : 'tr';
-      const interests = Array.isArray(body.interests)
-        ? body.interests.map(String).slice(0, 8)
-        : ['historic', 'food', 'cafe'];
-      const includeRegional = Boolean(body.includeRegional);
-      const places = Array.isArray(body.availablePlaces)
-        ? body.availablePlaces.slice(0, 85)
-        : [];
+      // Untrusted input: cleaned before any of it reaches the LLM prompt.
+      const { days, lang, interests, includeRegional, places } = parsePlanRequest(req.body);
 
       if (places.length === 0) {
-        res.status(400).json({ error: 'Available places list is required.' });
+        res.status(400).json({ error: 'Available places list (with valid ids) is required.' });
         return;
       }
 
@@ -83,12 +60,7 @@ async function startServer() {
             ? 'Kurdish (Kurmanji)'
             : 'Turkish';
 
-      const compactCatalog = places
-        .map(
-          (p) =>
-            `${p.id} | ${p.name} | cat:${p.category} | zone:${p.zone}${p.popularFor ? ` | note:${p.popularFor}` : ''}`
-        )
-        .join('\n');
+      const compactCatalog = places.map(catalogLine).join('\n');
 
       const systemInstruction = [
         `You are an expert local travel planner for Diyarbakır, Turkey (Helegel City Guide).`,
@@ -144,7 +116,13 @@ async function startServer() {
         return;
       }
 
-      const parsed = JSON.parse(rawText) as { title?: string; stops?: RawStop[] };
+      let parsed: { title?: string; stops?: RawStop[] };
+      try {
+        parsed = JSON.parse(rawText) as { title?: string; stops?: RawStop[] };
+      } catch {
+        res.status(502).json({ error: 'AI planner returned malformed JSON.' });
+        return;
+      }
 
       const validIds = new Set(places.map((p) => p.id));
       const { stops: sanitizedStops, droppedUnknownIds } = sanitizeStops(parsed.stops, validIds, days);

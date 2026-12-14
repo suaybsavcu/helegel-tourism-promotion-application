@@ -162,6 +162,8 @@ npm run lint    # tsc --noEmit
 ```
 AI gezi planlayıcısının (`/api/plan-itinerary`) çıktısı `src/lib/itinerary.ts` ile doğrulanır: katalogda olmayan `locationId` içeren duraklar atılır, gün aralığı sınırlanır, saatler `HH:MM` biçimine getirilir ve duraklar gün/saat sırasına dizilir.
 
+İsteğin kendisi de `src/lib/planRequest.ts` ile temizlenir: istemciden gelen yer listesi LLM prompt'una eklenmeden önce satır sonu ve `|` karakterleri silinir, alan uzunlukları sınırlanır, geçersiz/tekrarlanan `id`'ler atılır; gün sayısı 1–3, dil `tr/en/ku` ile sınırlıdır. Model bozuk JSON döndürürse API `502` verir.
+
 ---
 
 ## 📱 Mobil Cihaza Kurulum (Android & iOS)
@@ -204,13 +206,15 @@ Bu komut bilgisayarınızdaki Android Studio'yu otomatik olarak açacaktır. Üs
 ├── vite.config.ts              # Vite ve Tailwind eklenti yapılandırması
 ├── server.ts                   # Express API (sağlık kontrolü + Gemini gezi planlayıcı)
 ├── tests/
-│   └── itinerary.test.ts       # Planlayıcı çıktı doğrulama testleri
+│   ├── itinerary.test.ts       # Planlayıcı çıktı doğrulama testleri
+│   └── planRequest.test.ts     # Planlayıcı istek doğrulama testleri
 └── src/
     ├── main.tsx                # React kök render noktası
     ├── App.tsx                 # Ana sayfa, sekme yöneticisi ve hub görünümü
     ├── index.css               # Tailwind CSS v4 ve özel harita stilleri
     ├── lib/
-    │   └── itinerary.ts        # AI planlayıcı çıktısını doğrulama (saf fonksiyonlar)
+    │   ├── itinerary.ts        # AI planlayıcı çıktısını doğrulama (saf fonksiyonlar)
+    │   └── planRequest.ts      # planlayıcı isteğini doğrulama, prompt enjeksiyonuna karşı temizleme
     ├── types/
     │   └── index.ts            # POI, otobüs hatları, turlar, gastronomi tipleri
     ├── data/
