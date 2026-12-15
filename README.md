@@ -164,6 +164,8 @@ AI gezi planlayıcısının (`/api/plan-itinerary`) çıktısı `src/lib/itinera
 
 İsteğin kendisi de `src/lib/planRequest.ts` ile temizlenir: istemciden gelen yer listesi LLM prompt'una eklenmeden önce satır sonu ve `|` karakterleri silinir, alan uzunlukları sınırlanır, geçersiz/tekrarlanan `id`'ler atılır; gün sayısı 1–3, dil `tr/en/ku` ile sınırlıdır. Model bozuk JSON döndürürse API `502` verir.
 
+Gemini kotasını korumak için planlayıcı IP başına sınırlıdır (`src/lib/rateLimit.ts`): varsayılan 60 saniyede 10 istek, `PLANNER_RATE_LIMIT` ve `PLANNER_RATE_WINDOW_SECONDS` ile ayarlanır. Sınır aşılınca `429` + `Retry-After` başlığı döner. Sayaç süreç belleğinde tutulur (tek sunucu için); ters proxy arkasında gerçek istemci IP'si için Express `trust proxy` ayarı gerekir.
+
 ---
 
 ## 📱 Mobil Cihaza Kurulum (Android & iOS)
@@ -207,7 +209,8 @@ Bu komut bilgisayarınızdaki Android Studio'yu otomatik olarak açacaktır. Üs
 ├── server.ts                   # Express API (sağlık kontrolü + Gemini gezi planlayıcı)
 ├── tests/
 │   ├── itinerary.test.ts       # Planlayıcı çıktı doğrulama testleri
-│   └── planRequest.test.ts     # Planlayıcı istek doğrulama testleri
+│   ├── planRequest.test.ts     # Planlayıcı istek doğrulama testleri
+│   └── rateLimit.test.ts       # Planlayıcı hız sınırı testleri
 └── src/
     ├── main.tsx                # React kök render noktası
     ├── App.tsx                 # Ana sayfa, sekme yöneticisi ve hub görünümü

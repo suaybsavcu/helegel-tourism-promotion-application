@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 import { sanitizeStops, type RawStop } from './src/lib/itinerary.ts';
 import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
+import { FixedWindowRateLimiter, positiveIntFromEnv } from './src/lib/rateLimit.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,7 +35,23 @@ async function startServer() {
     res.json({ ok: true, service: 'helegel-api' });
   });
 
+  // Each planner call spends Gemini quota: cap requests per client IP.
+  const plannerLimiter = new FixedWindowRateLimiter({
+    limit: positiveIntFromEnv(process.env.PLANNER_RATE_LIMIT, 10),
+    windowMs: positiveIntFromEnv(process.env.PLANNER_RATE_WINDOW_SECONDS, 60) * 1000,
+  });
+
   app.post('/api/plan-itinerary', async (req: Request, res: Response) => {
+    const decision = plannerLimiter.hit(req.ip ?? 'unknown');
+    res.setHeader('X-RateLimit-Remaining', String(decision.remaining));
+    if (!decision.allowed) {
+      res.setHeader('Retry-After', String(decision.retryAfterSeconds));
+      res.status(429).json({
+        error: 'Too many itinerary requests. Please try again shortly.',
+        code: 'RATE_LIMITED',
+      });
+      return;
+    }
     try {
       // Untrusted input: cleaned before any of it reaches the LLM prompt.
       const { days, lang, interests, includeRegional, places } = parsePlanRequest(req.body);
