@@ -162,7 +162,7 @@ npm run lint    # tsc --noEmit
 ```
 AI gezi planlayıcısının (`/api/plan-itinerary`) çıktısı `src/lib/itinerary.ts` ile doğrulanır: katalogda olmayan `locationId` içeren duraklar atılır, gün aralığı sınırlanır, saatler `HH:MM` biçimine getirilir ve duraklar gün/saat sırasına dizilir.
 
-İsteğin kendisi de `src/lib/planRequest.ts` ile temizlenir: istemciden gelen yer listesi LLM prompt'una eklenmeden önce satır sonu ve `|` karakterleri silinir, alan uzunlukları sınırlanır, geçersiz/tekrarlanan `id`'ler atılır; gün sayısı 1–3, dil `tr/en/ku` ile sınırlıdır. Model bozuk JSON döndürürse API `502` verir.
+İsteğin kendisi de `src/lib/planRequest.ts` ile temizlenir: istemciden gelen yer listesi LLM prompt'una eklenmeden önce satır sonu ve `|` karakterleri silinir, alan uzunlukları sınırlanır, geçersiz/tekrarlanan `id`'ler atılır; gün sayısı 1–3, dil `tr/en/ku` ile sınırlıdır. Model bozuk JSON döndürürse API `502` verir. Gemini çağrısındaki hatalar `src/lib/plannerErrors.ts` ile sabit kodlara çevrilir (`UPSTREAM_RATE_LIMITED` → 429, `UPSTREAM_AUTH_FAILED` → 503, `UPSTREAM_TIMEOUT` → 504, diğerleri `INTERNAL_ERROR` → 500); ham hata mesajı yalnızca sunucu loguna yazılır, istemciye gönderilmez.
 
 Gemini kotasını korumak için planlayıcı IP başına sınırlıdır (`src/lib/rateLimit.ts`): varsayılan 60 saniyede 10 istek, `PLANNER_RATE_LIMIT` ve `PLANNER_RATE_WINDOW_SECONDS` ile ayarlanır. Sınır aşılınca `429` + `Retry-After` başlığı döner. Sayaç süreç belleğinde tutulur (tek sunucu için); ters proxy arkasında gerçek istemci IP'si için Express `trust proxy` ayarı gerekir.
 

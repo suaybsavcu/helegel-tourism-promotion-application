@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 import { sanitizeStops, type RawStop } from './src/lib/itinerary.ts';
 import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
+import { classifyPlannerError } from './src/lib/plannerErrors.ts';
 import { FixedWindowRateLimiter, positiveIntFromEnv } from './src/lib/rateLimit.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -160,14 +161,10 @@ async function startServer() {
         stops: sanitizedStops,
       });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Unexpected server error';
-      const status =
-        message.includes('429') || message.includes('RESOURCE_EXHAUSTED')
-          ? 429
-          : message.includes('API_KEY_INVALID') || message.includes('403')
-            ? 403
-            : 500;
-      res.status(status).json({ error: message });
+      // Log the raw upstream error server-side only; clients get a stable code.
+      console.error('Itinerary planner failed:', err);
+      const { status, code, error } = classifyPlannerError(err);
+      res.status(status).json({ error, code });
     }
   });
 
