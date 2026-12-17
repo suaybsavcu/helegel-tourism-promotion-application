@@ -3,9 +3,9 @@ import express, { type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
-import { sanitizeStops, type RawStop } from './src/lib/itinerary.ts';
 import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
 import { classifyPlannerError } from './src/lib/plannerErrors.ts';
+import { parsePlannerResponse } from './src/lib/plannerResponse.ts';
 import { FixedWindowRateLimiter, positiveIntFromEnv } from './src/lib/rateLimit.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -128,37 +128,26 @@ async function startServer() {
         },
       });
 
-      const rawText = (response.text ?? '').trim();
-      if (!rawText) {
-        res.status(502).json({ error: 'Empty response from AI planner.' });
-        return;
-      }
-
-      let parsed: { title?: string; stops?: RawStop[] };
-      try {
-        parsed = JSON.parse(rawText) as { title?: string; stops?: RawStop[] };
-      } catch {
-        res.status(502).json({ error: 'AI planner returned malformed JSON.' });
-        return;
-      }
-
+      // Untrusted output: shape-checked and filtered against the catalog before use.
       const validIds = new Set(places.map((p) => p.id));
-      const { stops: sanitizedStops, droppedUnknownIds } = sanitizeStops(parsed.stops, validIds, days);
-      if (droppedUnknownIds > 0) {
-        console.warn(`Planner returned ${droppedUnknownIds} stop(s) with unknown locationId; dropped.`);
-      }
-
-      if (sanitizedStops.length === 0) {
-        res.status(502).json({ error: 'Planner returned no itinerary stops.' });
+      const result = parsePlannerResponse(response.text, validIds, days);
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error, code: result.code });
         return;
+      }
+      if (result.droppedUnknownIds > 0 || result.droppedInvalidStops > 0) {
+        console.warn(
+          `Planner output: dropped ${result.droppedUnknownIds} stop(s) with unknown locationId ` +
+            `and ${result.droppedInvalidStops} non-object stop(s).`,
+        );
       }
 
       res.json({
-        title: String(parsed.title || 'Diyarbakır Gezi Planı').slice(0, 120),
+        title: result.title,
         days,
         lang,
         interestsSummary: interests.join(', ').slice(0, 200),
-        stops: sanitizedStops,
+        stops: result.stops,
       });
     } catch (err: unknown) {
       // Log the raw upstream error server-side only; clients get a stable code.
