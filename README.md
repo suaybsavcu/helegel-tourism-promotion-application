@@ -164,7 +164,7 @@ AI gezi planlayıcısının (`/api/plan-itinerary`) çıktısı `src/lib/itinera
 
 İsteğin kendisi de `src/lib/planRequest.ts` ile temizlenir: istemciden gelen yer listesi LLM prompt'una eklenmeden önce satır sonu ve `|` karakterleri silinir, alan uzunlukları sınırlanır, geçersiz/tekrarlanan `id`'ler atılır; gün sayısı 1–3, dil `tr/en/ku` ile sınırlıdır. Modelin cevabı `src/lib/plannerResponse.ts` ile doğrulanır: boş cevap (`EMPTY_RESPONSE`), bozuk JSON ya da şemaya uymayan değer (`null`, dizi, `stops` dizisi olmayan nesne → `MALFORMED_RESPONSE`) ve geçerli durak kalmaması (`NO_STOPS`) durumlarında API `502` ve sabit bir `code` döner; nesne olmayan durak kayıtları atılır. Gemini çağrısındaki hatalar `src/lib/plannerErrors.ts` ile sabit kodlara çevrilir (`UPSTREAM_RATE_LIMITED` → 429, `UPSTREAM_AUTH_FAILED` → 503, `UPSTREAM_TIMEOUT` → 504, diğerleri `INTERNAL_ERROR` → 500); ham hata mesajı yalnızca sunucu loguna yazılır, istemciye gönderilmez.
 
-Gemini kotasını korumak için planlayıcı IP başına sınırlıdır (`src/lib/rateLimit.ts`): varsayılan 60 saniyede 10 istek, `PLANNER_RATE_LIMIT` ve `PLANNER_RATE_WINDOW_SECONDS` ile ayarlanır. Sınır aşılınca `429` + `Retry-After` başlığı döner. Sayaç süreç belleğinde tutulur (tek sunucu için); ters proxy arkasında gerçek istemci IP'si için Express `trust proxy` ayarı gerekir.
+Gemini kotasını korumak için planlayıcı IP başına sınırlıdır (`src/lib/rateLimit.ts`): varsayılan 60 saniyede 10 istek, `PLANNER_RATE_LIMIT` ve `PLANNER_RATE_WINDOW_SECONDS` ile ayarlanır. Sınır aşılınca `429` + `Retry-After` başlığı döner. Sayaç süreç belleğinde tutulur (tek sunucu için); ters proxy arkasında (Cloud Run, nginx) gerçek istemci IP'si için `TRUST_PROXY` ayarlanmalıdır (`src/lib/trustProxy.ts`): `1` = bir proxy katmanına güven, `true` = hepsine, ya da `loopback, 10.0.0.0/8` gibi alt ağ listesi. Varsayılan kapalıdır, çünkü `X-Forwarded-For` başlığı istemci tarafından taklit edilebilir.
 
 ---
 
@@ -210,7 +210,8 @@ Bu komut bilgisayarınızdaki Android Studio'yu otomatik olarak açacaktır. Üs
 ├── tests/
 │   ├── itinerary.test.ts       # Planlayıcı çıktı doğrulama testleri
 │   ├── planRequest.test.ts     # Planlayıcı istek doğrulama testleri
-│   └── rateLimit.test.ts       # Planlayıcı hız sınırı testleri
+│   ├── rateLimit.test.ts       # Planlayıcı hız sınırı testleri
+│   └── trustProxy.test.ts      # TRUST_PROXY ayrıştırma testleri
 └── src/
     ├── main.tsx                # React kök render noktası
     ├── App.tsx                 # Ana sayfa, sekme yöneticisi ve hub görünümü

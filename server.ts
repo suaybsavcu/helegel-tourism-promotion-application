@@ -7,6 +7,7 @@ import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
 import { classifyPlannerError } from './src/lib/plannerErrors.ts';
 import { parsePlannerResponse } from './src/lib/plannerResponse.ts';
 import { FixedWindowRateLimiter, positiveIntFromEnv } from './src/lib/rateLimit.ts';
+import { parseTrustProxy } from './src/lib/trustProxy.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,6 +31,9 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
+  // Behind a reverse proxy, set TRUST_PROXY (e.g. "1") so req.ip is the real client IP
+  // and the planner rate limit is applied per visitor, not to the proxy as a whole.
+  app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
