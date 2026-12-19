@@ -162,7 +162,7 @@ npm run lint    # tsc --noEmit
 ```
 AI gezi planlayıcısının (`/api/plan-itinerary`) çıktısı `src/lib/itinerary.ts` ile doğrulanır: katalogda olmayan `locationId` içeren duraklar atılır, gün aralığı sınırlanır, saatler `HH:MM` biçimine getirilir ve duraklar gün/saat sırasına dizilir.
 
-İsteğin kendisi de `src/lib/planRequest.ts` ile temizlenir: istemciden gelen yer listesi LLM prompt'una eklenmeden önce satır sonu ve `|` karakterleri silinir, alan uzunlukları sınırlanır, geçersiz/tekrarlanan `id`'ler atılır; gün sayısı 1–3, dil `tr/en/ku` ile sınırlıdır. Modelin cevabı `src/lib/plannerResponse.ts` ile doğrulanır: boş cevap (`EMPTY_RESPONSE`), bozuk JSON ya da şemaya uymayan değer (`null`, dizi, `stops` dizisi olmayan nesne → `MALFORMED_RESPONSE`) ve geçerli durak kalmaması (`NO_STOPS`) durumlarında API `502` ve sabit bir `code` döner; nesne olmayan durak kayıtları atılır. Gemini çağrısındaki hatalar `src/lib/plannerErrors.ts` ile sabit kodlara çevrilir (`UPSTREAM_RATE_LIMITED` → 429, `UPSTREAM_AUTH_FAILED` → 503, `UPSTREAM_TIMEOUT` → 504, diğerleri `INTERNAL_ERROR` → 500); ham hata mesajı yalnızca sunucu loguna yazılır, istemciye gönderilmez.
+İsteğin kendisi de `src/lib/planRequest.ts` ile temizlenir: istemciden gelen yer listesi LLM prompt'una eklenmeden önce satır sonu ve `|` karakterleri silinir, alan uzunlukları sınırlanır, geçersiz/tekrarlanan `id`'ler atılır; gün sayısı 1–3, dil `tr/en/ku` ile sınırlıdır. Modelin cevabı `src/lib/plannerResponse.ts` ile doğrulanır: boş cevap (`EMPTY_RESPONSE`), bozuk JSON ya da şemaya uymayan değer (`null`, dizi, `stops` dizisi olmayan nesne → `MALFORMED_RESPONSE`) ve geçerli durak kalmaması (`NO_STOPS`) durumlarında API `502` ve sabit bir `code` döner; nesne olmayan durak kayıtları atılır. Gemini çağrısındaki hatalar `src/lib/plannerErrors.ts` ile sabit kodlara çevrilir (`UPSTREAM_RATE_LIMITED` → 429, `UPSTREAM_AUTH_FAILED` → 503, `UPSTREAM_TIMEOUT` → 504, diğerleri `INTERNAL_ERROR` → 500); Gemini çağrısı `src/lib/timeout.ts` ile süre sınırlıdır (varsayılan 30 sn, `PLANNER_TIMEOUT_SECONDS`): süre dolunca istek iptal edilir ve `504 UPSTREAM_TIMEOUT` döner. Ham hata mesajı yalnızca sunucu loguna yazılır, istemciye gönderilmez.
 
 Gemini kotasını korumak için planlayıcı IP başına sınırlıdır (`src/lib/rateLimit.ts`): varsayılan 60 saniyede 10 istek, `PLANNER_RATE_LIMIT` ve `PLANNER_RATE_WINDOW_SECONDS` ile ayarlanır. Sınır aşılınca `429` + `Retry-After` başlığı döner. Sayaç süreç belleğinde tutulur (tek sunucu için); ters proxy arkasında (Cloud Run, nginx) gerçek istemci IP'si için `TRUST_PROXY` ayarlanmalıdır (`src/lib/trustProxy.ts`): `1` = bir proxy katmanına güven, `true` = hepsine, ya da `loopback, 10.0.0.0/8` gibi alt ağ listesi. Varsayılan kapalıdır, çünkü `X-Forwarded-For` başlığı istemci tarafından taklit edilebilir.
 
@@ -211,6 +211,7 @@ Bu komut bilgisayarınızdaki Android Studio'yu otomatik olarak açacaktır. Üs
 │   ├── itinerary.test.ts       # Planlayıcı çıktı doğrulama testleri
 │   ├── planRequest.test.ts     # Planlayıcı istek doğrulama testleri
 │   ├── rateLimit.test.ts       # Planlayıcı hız sınırı testleri
+│   ├── timeout.test.ts         # Gemini çağrısı süre sınırı testleri
 │   └── trustProxy.test.ts      # TRUST_PROXY ayrıştırma testleri
 └── src/
     ├── main.tsx                # React kök render noktası

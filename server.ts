@@ -7,6 +7,7 @@ import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
 import { classifyPlannerError } from './src/lib/plannerErrors.ts';
 import { parsePlannerResponse } from './src/lib/plannerResponse.ts';
 import { FixedWindowRateLimiter, positiveIntFromEnv } from './src/lib/rateLimit.ts';
+import { withTimeout } from './src/lib/timeout.ts';
 import { parseTrustProxy } from './src/lib/trustProxy.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -45,6 +46,9 @@ async function startServer() {
     limit: positiveIntFromEnv(process.env.PLANNER_RATE_LIMIT, 10),
     windowMs: positiveIntFromEnv(process.env.PLANNER_RATE_WINDOW_SECONDS, 60) * 1000,
   });
+
+  // A hung Gemini call would otherwise keep the request open indefinitely.
+  const plannerTimeoutMs = positiveIntFromEnv(process.env.PLANNER_TIMEOUT_SECONDS, 30) * 1000;
 
   app.post('/api/plan-itinerary', async (req: Request, res: Response) => {
     const decision = plannerLimiter.hit(req.ip ?? 'unknown');
@@ -97,10 +101,11 @@ async function startServer() {
 
       const prompt = `Create a ${days}-day Diyarbakır itinerary tailored to interests: [${interests.join(', ')}].\n\nPlace Catalog:\n${compactCatalog}`;
 
-      const response = await ai.models.generateContent({
+      const response = await withTimeout((abortSignal) => ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: prompt,
         config: {
+          abortSignal,
           systemInstruction,
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           responseMimeType: 'application/json',
@@ -130,7 +135,7 @@ async function startServer() {
             required: ['title', 'stops'],
           },
         },
-      });
+      }), plannerTimeoutMs);
 
       // Untrusted output: shape-checked and filtered against the catalog before use.
       const validIds = new Set(places.map((p) => p.id));
