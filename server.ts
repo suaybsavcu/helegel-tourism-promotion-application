@@ -1,11 +1,12 @@
 import 'dotenv/config';
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
 import { classifyPlannerError } from './src/lib/plannerErrors.ts';
 import { parsePlannerResponse } from './src/lib/plannerResponse.ts';
+import { classifyRequestBodyError } from './src/lib/requestBodyErrors.ts';
 import { FixedWindowRateLimiter, positiveIntFromEnv } from './src/lib/rateLimit.ts';
 import { withTimeout } from './src/lib/timeout.ts';
 import { parseTrustProxy } from './src/lib/trustProxy.ts';
@@ -164,6 +165,17 @@ async function startServer() {
       const { status, code, error } = classifyPlannerError(err);
       res.status(status).json({ error, code });
     }
+  });
+
+  // Malformed or oversized JSON bodies: answer in JSON (with a stable code) instead of
+  // Express's default HTML error page, which API clients cannot parse.
+  app.use('/api', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    const bodyError = classifyRequestBodyError(err);
+    if (!bodyError || res.headersSent) {
+      next(err);
+      return;
+    }
+    res.status(bodyError.status).json({ error: bodyError.error, code: bodyError.code });
   });
 
   if (process.env.NODE_ENV !== 'production') {
