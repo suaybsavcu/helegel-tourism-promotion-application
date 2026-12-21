@@ -28,7 +28,10 @@ export interface PlanRequest {
 }
 
 export const MAX_DAYS = 3;
-export const MAX_PLACES = 85;
+// Must stay above the size of the bundled catalog (src/data/places.ts), which the
+// planner UI sends in full: places past this cap are silently dropped, and the
+// regional sites sit at the end of that list. tests/planRequest.test.ts guards this.
+export const MAX_PLACES = 150;
 export const MAX_INTERESTS = 8;
 export const DEFAULT_INTERESTS = ['historic', 'food', 'cafe'];
 
