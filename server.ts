@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
+import { apiNotFound } from './src/lib/apiNotFound.ts';
 import { catalogLine, parsePlanRequest } from './src/lib/planRequest.ts';
 import { classifyPlannerError } from './src/lib/plannerErrors.ts';
 import { parsePlannerResponse } from './src/lib/plannerResponse.ts';
@@ -165,6 +166,14 @@ async function startServer() {
       const { status, code, error } = classifyPlannerError(err);
       res.status(status).json({ error, code });
     }
+  });
+
+  // Unmatched /api requests: JSON 404/405 instead of falling through to the SPA page
+  // (which would answer 200 with index.html). Keep API_ROUTES in apiNotFound.ts in sync.
+  app.use('/api', (req: Request, res: Response) => {
+    const r = apiNotFound(req.method, req.originalUrl.split('?')[0]);
+    if (r.allow) res.setHeader('Allow', r.allow.join(', '));
+    res.status(r.status).json({ error: r.error, code: r.code });
   });
 
   // Malformed or oversized JSON bodies: answer in JSON (with a stable code) instead of
