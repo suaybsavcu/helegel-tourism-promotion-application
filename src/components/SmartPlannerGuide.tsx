@@ -3,6 +3,7 @@ import { LOCATIONS } from '../data/places';
 import { ItineraryStop, LocationItem, TripItinerary } from '../types';
 import { useTravelCloud } from '../contexts/TravelCloudContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { plannerErrorMessage, readJsonBody } from '../lib/plannerErrorMessages';
 import {
   Sparkles,
   Heart,
@@ -190,21 +191,25 @@ export const SmartPlannerGuide: React.FC<SmartPlannerGuideProps> = ({
         }),
       });
 
-      const data = (await res.json()) as {
+      const data = (await readJsonBody<{
         error?: string;
         code?: string;
         title?: string;
         days?: number;
         interestsSummary?: string;
         stops?: ItineraryStop[];
-      };
+      }>(res)) ?? {};
 
       if (!res.ok) {
-        throw new Error(data.error || `Sunucu hatası (${res.status})`);
+        // Developer-facing English text stays in the console; visitors see a localized message.
+        if (data.error) console.warn(`Planner API ${res.status} ${data.code ?? ''}: ${data.error}`);
+        setPlannerError(plannerErrorMessage(data.code, lang, res.status));
+        return;
       }
 
       if (!data.stops || data.stops.length === 0) {
-        throw new Error('Planlayıcı boş durak listesi döndürdü.');
+        setPlannerError(plannerErrorMessage('NO_STOPS', lang));
+        return;
       }
 
       setGeneratedPlan({
@@ -215,11 +220,9 @@ export const SmartPlannerGuide: React.FC<SmartPlannerGuideProps> = ({
         source: 'ai',
       });
     } catch (err) {
-      setPlannerError(
-        err instanceof Error
-          ? err.message
-          : 'Akıllı plan oluşturulamadı. Aşağıdaki hazır şablon planı kullanabilirsiniz.'
-      );
+      // Network failure (offline, DNS, CORS): no HTTP status to report.
+      console.warn('Planner request failed:', err);
+      setPlannerError(plannerErrorMessage(undefined, lang));
     } finally {
       setLoadingAi(false);
     }
@@ -477,7 +480,13 @@ export const SmartPlannerGuide: React.FC<SmartPlannerGuideProps> = ({
                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-bold">AI Planlayıcı Yanıt Veremedi</div>
+                    <div className="font-bold">
+                      {lang === 'en'
+                        ? 'AI planner could not respond'
+                        : lang === 'ku'
+                          ? 'Plansaziya AI nikarîbû bersiv bide'
+                          : 'AI Planlayıcı Yanıt Veremedi'}
+                    </div>
                     <p className="mt-0.5 text-[11px] opacity-90">{plannerError}</p>
                   </div>
                 </div>

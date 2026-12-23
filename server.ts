@@ -68,7 +68,10 @@ async function startServer() {
       const { days, lang, interests, includeRegional, places } = parsePlanRequest(req.body);
 
       if (places.length === 0) {
-        res.status(400).json({ error: 'Available places list (with valid ids) is required.' });
+        res.status(400).json({
+          error: 'Available places list (with valid ids) is required.',
+          code: 'NO_PLACES',
+        });
         return;
       }
 
