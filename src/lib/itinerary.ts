@@ -25,6 +25,8 @@ export interface SanitizeResult {
   stops: ItineraryStop[];
   /** Number of stops dropped because their locationId was not in the catalog. */
   droppedUnknownIds: number;
+  /** Number of stops dropped because the same place was already planned for that day. */
+  droppedDuplicates: number;
 }
 
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -42,6 +44,8 @@ export function normalizeTime(value: unknown): string {
  * Stops whose locationId is not in `validIds` are dropped (instead of being
  * silently remapped to another place), days are clamped to [1, days], and the
  * result is sorted by day and time so the UI always shows a chronological plan.
+ * The model sometimes repeats a place within one day; only the earliest visit
+ * per (day, locationId) is kept so the plan never sends the user back twice.
  */
 export function sanitizeStops(
   rawStops: RawStop[] | undefined,
@@ -69,5 +73,13 @@ export function sanitizeStops(
   }
 
   stops.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
-  return { stops, droppedUnknownIds };
+
+  const seen = new Set<string>();
+  const unique = stops.filter((stop) => {
+    const key = `${stop.day}:${stop.locationId}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return { stops: unique, droppedUnknownIds, droppedDuplicates: stops.length - unique.length };
 }

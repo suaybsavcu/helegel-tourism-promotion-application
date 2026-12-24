@@ -54,5 +54,27 @@ test('normalizeTime rejects invalid values', () => {
 });
 
 test('handles missing stops array', () => {
-  assert.deepEqual(sanitizeStops(undefined, ids, 1), { stops: [], droppedUnknownIds: 0 });
+  assert.deepEqual(sanitizeStops(undefined, ids, 1), { stops: [], droppedUnknownIds: 0, droppedDuplicates: 0 });
+});
+
+test('keeps only the earliest visit to a place on the same day', () => {
+  const { stops, droppedDuplicates } = sanitizeStops(
+    [
+      { day: 1, time: '15:00', locationId: 'hevsel' },
+      { day: 1, time: '09:00', locationId: 'hevsel' },
+      { day: 2, time: '11:00', locationId: 'hevsel' },
+      { day: 1, time: '12:00', locationId: 'ulu-camii' },
+    ],
+    ids,
+    2,
+  );
+  assert.equal(droppedDuplicates, 1);
+  assert.deepEqual(
+    stops.map((s) => [s.day, s.time, s.locationId]),
+    [
+      [1, '09:00', 'hevsel'],
+      [1, '12:00', 'ulu-camii'],
+      [2, '11:00', 'hevsel'],
+    ],
+  );
 });

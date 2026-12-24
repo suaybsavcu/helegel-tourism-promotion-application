@@ -12,7 +12,7 @@ import { sanitizeStops, type ItineraryStop, type RawStop } from './itinerary.ts'
 export type PlannerResponseErrorCode = 'EMPTY_RESPONSE' | 'MALFORMED_RESPONSE' | 'NO_STOPS';
 
 export type PlannerResponseResult =
-  | { ok: true; title: string; stops: ItineraryStop[]; droppedUnknownIds: number; droppedInvalidStops: number }
+  | { ok: true; title: string; stops: ItineraryStop[]; droppedUnknownIds: number; droppedDuplicates: number; droppedInvalidStops: number }
   | { ok: false; status: 502; code: PlannerResponseErrorCode; error: string };
 
 export const DEFAULT_PLAN_TITLE = 'Diyarbakır Gezi Planı';
@@ -48,7 +48,7 @@ export function parsePlannerResponse(
 
   const objectStops = parsed.stops.filter(isPlainObject) as RawStop[];
   const droppedInvalidStops = parsed.stops.length - objectStops.length;
-  const { stops, droppedUnknownIds } = sanitizeStops(objectStops, validIds, days);
+  const { stops, droppedUnknownIds, droppedDuplicates } = sanitizeStops(objectStops, validIds, days);
   if (stops.length === 0) {
     return { ok: false, status: 502, code: 'NO_STOPS', error: 'Planner returned no itinerary stops.' };
   }
@@ -59,6 +59,7 @@ export function parsePlannerResponse(
     title: (rawTitle || DEFAULT_PLAN_TITLE).slice(0, 120),
     stops,
     droppedUnknownIds,
+    droppedDuplicates,
     droppedInvalidStops,
   };
 }

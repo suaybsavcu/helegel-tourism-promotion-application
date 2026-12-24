@@ -149,9 +149,10 @@ async function startServer() {
         res.status(result.status).json({ error: result.error, code: result.code });
         return;
       }
-      if (result.droppedUnknownIds > 0 || result.droppedInvalidStops > 0) {
+      if (result.droppedUnknownIds > 0 || result.droppedDuplicates > 0 || result.droppedInvalidStops > 0) {
         console.warn(
-          `Planner output: dropped ${result.droppedUnknownIds} stop(s) with unknown locationId ` +
+          `Planner output: dropped ${result.droppedUnknownIds} stop(s) with unknown locationId, ` +
+            `${result.droppedDuplicates} repeated same-day stop(s) ` +
             `and ${result.droppedInvalidStops} non-object stop(s).`,
         );
       }
