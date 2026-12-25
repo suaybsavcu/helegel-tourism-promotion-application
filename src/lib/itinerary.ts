@@ -38,6 +38,13 @@ export function normalizeTime(value: unknown): string {
   return `${match[1].padStart(2, '0')}:${match[2]}`;
 }
 
+function catalogCategory(
+  catalog: ReadonlySet<string> | ReadonlyMap<string, string>,
+  id: string,
+): string | undefined {
+  return catalog instanceof Map ? catalog.get(id) : undefined;
+}
+
 /**
  * Validates planner stops against the place catalog.
  *
@@ -46,10 +53,14 @@ export function normalizeTime(value: unknown): string {
  * result is sorted by day and time so the UI always shows a chronological plan.
  * The model sometimes repeats a place within one day; only the earliest visit
  * per (day, locationId) is kept so the plan never sends the user back twice.
+ *
+ * `catalog` may be a plain id set or a Map of id -> category. With a Map, each
+ * stop's category is taken from the catalog entry instead of the model's reply,
+ * so a stop at a museum can never come back labelled e.g. "food" or "regional".
  */
 export function sanitizeStops(
   rawStops: RawStop[] | undefined,
-  validIds: Set<string>,
+  catalog: ReadonlySet<string> | ReadonlyMap<string, string>,
   days: number,
   maxStops = 24,
 ): SanitizeResult {
@@ -58,7 +69,7 @@ export function sanitizeStops(
 
   for (const s of (rawStops || []).slice(0, maxStops)) {
     const locationId = String(s.locationId ?? '');
-    if (!validIds.has(locationId)) {
+    if (!catalog.has(locationId)) {
       droppedUnknownIds += 1;
       continue;
     }
@@ -67,7 +78,7 @@ export function sanitizeStops(
       time: normalizeTime(s.time),
       title: String(s.title || 'Diyarbakır Durağı').slice(0, 120),
       locationId,
-      category: String(s.category || 'historic').slice(0, 20),
+      category: (catalogCategory(catalog, locationId) || String(s.category || 'historic')).slice(0, 20),
       tip: String(s.tip || '').slice(0, 240),
     });
   }

@@ -78,3 +78,19 @@ test('keeps only the earliest visit to a place on the same day', () => {
     ],
   );
 });
+
+test('takes each stop category from the catalog when given an id -> category map', () => {
+  const catalog = new Map([
+    ['hevsel', 'park'],
+    ['ulu-camii', 'historic'],
+  ]);
+  const { stops } = sanitizeStops(
+    [
+      { day: 1, time: '09:00', locationId: 'hevsel', category: 'food' },
+      { day: 1, time: '11:00', locationId: 'ulu-camii' },
+    ],
+    catalog,
+    1,
+  );
+  assert.deepEqual(stops.map((s) => s.category), ['park', 'historic']);
+});

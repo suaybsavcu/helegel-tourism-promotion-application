@@ -142,9 +142,10 @@ async function startServer() {
         },
       }), plannerTimeoutMs);
 
-      // Untrusted output: shape-checked and filtered against the catalog before use.
-      const validIds = new Set(places.map((p) => p.id));
-      const result = parsePlannerResponse(response.text, validIds, days);
+      // Untrusted output: shape-checked and filtered against the catalog before use;
+      // each stop's category comes from the catalog, not from the model.
+      const catalog = new Map(places.map((p) => [p.id, p.category]));
+      const result = parsePlannerResponse(response.text, catalog, days);
       if (!result.ok) {
         res.status(result.status).json({ error: result.error, code: result.code });
         return;

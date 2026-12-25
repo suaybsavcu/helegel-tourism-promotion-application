@@ -58,3 +58,10 @@ test('missing or non-string title falls back to the default and is capped at 120
   const r2 = parsePlannerResponse(JSON.stringify({ title: 'a'.repeat(300), stops: [stop('sur')] }), ids, 1);
   assert.ok(r2.ok && r2.title.length === 120);
 });
+
+test('catalog map overrides the category the model returned', () => {
+  const catalog = new Map([['sur', 'historic']]);
+  const r = parsePlannerResponse(JSON.stringify({ title: 'Plan', stops: [stop('sur', { category: 'regional' })] }), catalog, 1);
+  assert.equal(r.ok, true);
+  if (r.ok) assert.equal(r.stops[0].category, 'historic');
+});

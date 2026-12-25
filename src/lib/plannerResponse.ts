@@ -23,7 +23,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 export function parsePlannerResponse(
   rawText: string | undefined | null,
-  validIds: Set<string>,
+  catalog: ReadonlySet<string> | ReadonlyMap<string, string>,
   days: number,
 ): PlannerResponseResult {
   const text = (rawText ?? '').trim();
@@ -48,7 +48,7 @@ export function parsePlannerResponse(
 
   const objectStops = parsed.stops.filter(isPlainObject) as RawStop[];
   const droppedInvalidStops = parsed.stops.length - objectStops.length;
-  const { stops, droppedUnknownIds, droppedDuplicates } = sanitizeStops(objectStops, validIds, days);
+  const { stops, droppedUnknownIds, droppedDuplicates } = sanitizeStops(objectStops, catalog, days);
   if (stops.length === 0) {
     return { ok: false, status: 502, code: 'NO_STOPS', error: 'Planner returned no itinerary stops.' };
   }
