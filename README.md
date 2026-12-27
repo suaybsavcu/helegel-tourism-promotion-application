@@ -129,13 +129,13 @@ Uygulamanın görsel kimliği Diyarbakır'ın mimari dokusundan esinlenmiştir:
 ## 🚀 Hızlı Başlangıç
 
 ### Önkoşullar
-- Bilgisayarınızda **Node.js** (v18.0 veya üzeri) yüklü olmalıdır.
+- Bilgisayarınızda **Node.js 22.18 veya üzeri** yüklü olmalıdır (CI Node 22 kullanır). `npm start`, `server.ts` dosyasını derlemeden doğrudan `node` ile çalıştırır; bu, Node'un 22.18 ile varsayılan açılan TypeScript tip silme (type stripping) özelliğine dayanır, daha eski sürümlerde çalışmaz.
 - Tercihen `npm`, `pnpm` veya `bun` paket yöneticisi.
 
 ### 1. Projeyi Klonlayın
 ```bash
-git clone https://github.com/KULLANICI_ADINIZ/helegel-diyarbakir-rehberi.git
-cd helegel-diyarbakir-rehberi
+git clone https://github.com/suaybsavcu/helegel-tourism-promotion-application.git
+cd helegel-tourism-promotion-application
 ```
 
 ### 2. Bağımlılıkları Yükleyin
@@ -154,6 +154,13 @@ Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresine giderek
 npm run build
 ```
 Oluşan optimize edilmiş statik dosyalar `/dist` klasörüne aktarılacaktır.
+
+Derlenen sürümü sunmak için sunucuyu üretim modunda başlatın; `NODE_ENV=production` verilmezse sunucu `/dist` yerine Vite geliştirme sunucusunu açar:
+```bash
+NODE_ENV=production PORT=3000 npm start
+curl http://localhost:3000/api/health   # {"ok":true,"service":"helegel-api"}
+```
+Windows PowerShell'de: `$env:NODE_ENV="production"; npm start`. Planlayıcı için `GEMINI_API_KEY` ortam değişkeni (ya da `.env`, bkz. `.env.example`) tanımlı olmalıdır.
 
 ### 5. Testler ve Tip Kontrolü
 ```bash
