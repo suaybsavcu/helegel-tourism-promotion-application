@@ -218,6 +218,7 @@ Bu komut bilgisayarınızdaki Android Studio'yu otomatik olarak açacaktır. Üs
 ├── server.ts                   # Express API (sağlık kontrolü + Gemini gezi planlayıcı)
 ├── tests/
 │   ├── itinerary.test.ts       # Planlayıcı çıktı doğrulama testleri
+│   ├── placesCatalog.test.ts   # Yer kataloğu veri testleri (tekil id, bölge içi koordinat, zorunlu alanlar, puan aralığı)
 │   ├── planRequest.test.ts     # Planlayıcı istek doğrulama testleri
 │   ├── rateLimit.test.ts       # Planlayıcı hız sınırı testleri
 │   ├── requestBodyErrors.test.ts # Bozuk/büyük JSON gövdesi hata testleri
