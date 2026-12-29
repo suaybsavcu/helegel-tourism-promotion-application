@@ -3,6 +3,7 @@ import { LOCATIONS } from '../data/places';
 import { LocationItem } from '../types';
 import { PlaceCardMedia, PlacePlanButton } from './PlaceCardMedia';
 import { BedDouble, MapPin, Phone, ExternalLink, Search } from 'lucide-react';
+import { telHref } from '../lib/phone';
 
 interface HotelsGuideProps {
   onFocusLocationOnMap?: (loc: LocationItem) => void;
@@ -141,7 +142,7 @@ export const HotelsGuide: React.FC<HotelsGuideProps> = ({ onFocusLocationOnMap }
                     )}
                     {hotel.phone && (
                       <a
-                        href={`tel:${hotel.phone.replace(/[^0-9]/g, '')}`}
+                        href={telHref(hotel.phone) ?? undefined}
                         className="inline-flex items-center gap-1 text-indigo-700 hover:underline font-medium"
                       >
                         <Phone className="w-3 h-3" />

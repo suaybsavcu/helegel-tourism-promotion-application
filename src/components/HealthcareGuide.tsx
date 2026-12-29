@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LOCATIONS } from '../data/places';
 import { HeartPulse, Phone, MapPin, ExternalLink, ShieldAlert, Clock, Ambulance } from 'lucide-react';
+import { telHref } from '../lib/phone';
 
 export const HealthcareGuide: React.FC = () => {
   const [sectorFilter, setSectorFilter] = useState<'all' | 'devlet' | 'ozel'>('all');
@@ -145,7 +146,7 @@ export const HealthcareGuide: React.FC = () => {
               <div className="flex items-center gap-2 shrink-0">
                 {hospital.phone && (
                   <a
-                    href={`tel:${hospital.phone.replace(/[^0-9]/g, '')}`}
+                    href={telHref(hospital.phone) ?? undefined}
                     className="flex items-center gap-1 px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg font-semibold transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5 text-blue-700" />
