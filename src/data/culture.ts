@@ -42,7 +42,7 @@ export interface SeasonAdvice {
 export const MUSEUM_VENUES: MuseumVenue[] = [
   {
     id: 'm-ickale',
-    locationId: 'ickale-muzesi',
+    locationId: 'ickale-muze-kompleksi',
     name: 'Diyarbakır Arkeoloji Müzesi (İçkale Kompleksi)',
     zone: 'Sur · İçkale',
     hours: '08:30 — 17:30 (Yaz 19:00)',
@@ -56,7 +56,7 @@ export const MUSEUM_VENUES: MuseumVenue[] = [
   },
   {
     id: 'm-taranci',
-    locationId: 'cahit-sitki-muzesi',
+    locationId: 'cahit-sitki-taranci-muzesi',
     name: 'Cahit Sıtkı Tarancı Kültür Müzesi',
     zone: 'Sur · Camii Kebir',
     hours: '08:30 — 17:00',
@@ -84,7 +84,6 @@ export const MUSEUM_VENUES: MuseumVenue[] = [
   },
   {
     id: 'm-cemilpasa',
-    locationId: 'cemil-pasa-konagi',
     name: 'Cemil Paşa Konağı (Diyarbakır Kent Müzesi)',
     zone: 'Sur · Ali Paşa',
     hours: '09:00 — 17:30',
@@ -98,7 +97,6 @@ export const MUSEUM_VENUES: MuseumVenue[] = [
   },
   {
     id: 'm-ahmedarif',
-    locationId: 'ahmed-arif-muzesi',
     name: 'Ahmed Arif Edebiyat Müze Kütüphanesi',
     zone: 'Sur · Hasırlı',
     hours: '09:00 — 17:30',
@@ -112,7 +110,6 @@ export const MUSEUM_VENUES: MuseumVenue[] = [
   },
   {
     id: 'm-ziyagokalp',
-    locationId: 'ziya-gokalp-muzesi',
     name: 'Ziya Gökalp Müzesi',
     zone: 'Sur · Gökalp Sokak',
     hours: '08:30 — 17:00',
