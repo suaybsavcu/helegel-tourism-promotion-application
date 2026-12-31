@@ -157,6 +157,11 @@ async function startServer() {
             `and ${result.droppedInvalidStops} non-object stop(s).`,
         );
       }
+      if (result.middayOutdoorStops > 0) {
+        console.warn(
+          `Planner output: ${result.middayOutdoorStops} open-air stop(s) scheduled in the 12:00-15:30 heat window.`,
+        );
+      }
 
       res.json({
         title: result.title,

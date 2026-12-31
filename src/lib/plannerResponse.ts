@@ -7,12 +7,22 @@
  * 502 with a stable `code` the UI can branch on, instead of throwing a TypeError
  * that would surface as a generic 500.
  */
+import { middayOutdoorStops } from './heatCheck.ts';
 import { sanitizeStops, type ItineraryStop, type RawStop } from './itinerary.ts';
 
 export type PlannerResponseErrorCode = 'EMPTY_RESPONSE' | 'MALFORMED_RESPONSE' | 'NO_STOPS';
 
 export type PlannerResponseResult =
-  | { ok: true; title: string; stops: ItineraryStop[]; droppedUnknownIds: number; droppedDuplicates: number; droppedInvalidStops: number }
+  | {
+      ok: true;
+      title: string;
+      stops: ItineraryStop[];
+      droppedUnknownIds: number;
+      droppedDuplicates: number;
+      droppedInvalidStops: number;
+      /** Kept stops at open-air places scheduled 12:00-15:30, against the prompt's heat rule. */
+      middayOutdoorStops: number;
+    }
   | { ok: false; status: 502; code: PlannerResponseErrorCode; error: string };
 
 export const DEFAULT_PLAN_TITLE = 'Diyarbakır Gezi Planı';
@@ -61,5 +71,6 @@ export function parsePlannerResponse(
     droppedUnknownIds,
     droppedDuplicates,
     droppedInvalidStops,
+    middayOutdoorStops: middayOutdoorStops(stops).length,
   };
 }
