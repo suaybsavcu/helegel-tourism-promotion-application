@@ -160,7 +160,7 @@ Derlenen sürümü sunmak için sunucuyu üretim modunda başlatın; `NODE_ENV=p
 NODE_ENV=production PORT=3000 npm start
 curl http://localhost:3000/api/health   # {"ok":true,"service":"helegel-api"}
 ```
-Windows PowerShell'de: `$env:NODE_ENV="production"; npm start`. Planlayıcı için `GEMINI_API_KEY` ortam değişkeni (ya da `.env`, bkz. `.env.example`) tanımlı olmalıdır.
+Windows PowerShell'de: `$env:NODE_ENV="production"; npm start`. `PORT` verilmezse 3000 kullanılır; 1–65535 aralığında tam sayı olmayan bir değer (ör. `PORT=80a`, `PORT=70000`) sessizce 3000'e düşmez, sunucu açık bir hata mesajıyla başlamayı reddeder (`src/lib/port.ts`). Planlayıcı için `GEMINI_API_KEY` ortam değişkeni (ya da `.env`, bkz. `.env.example`) tanımlı olmalıdır.
 
 ### 5. Testler ve Tip Kontrolü
 ```bash

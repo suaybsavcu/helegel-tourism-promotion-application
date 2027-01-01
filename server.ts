@@ -11,6 +11,7 @@ import { classifyRequestBodyError } from './src/lib/requestBodyErrors.ts';
 import { FixedWindowRateLimiter, positiveIntFromEnv } from './src/lib/rateLimit.ts';
 import { withTimeout } from './src/lib/timeout.ts';
 import { parseTrustProxy } from './src/lib/trustProxy.ts';
+import { parsePort } from './src/lib/port.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,7 +33,8 @@ function getGeminiClient(): GoogleGenAI | null {
 
 async function startServer() {
   const app = express();
-  const PORT = Number(process.env.PORT) || 3000;
+  // Invalid PORT values fail startup with a clear message instead of a silent fallback.
+  const PORT = parsePort(process.env.PORT);
 
   // Behind a reverse proxy, set TRUST_PROXY (e.g. "1") so req.ip is the real client IP
   // and the planner rate limit is applied per visitor, not to the proxy as a whole.
